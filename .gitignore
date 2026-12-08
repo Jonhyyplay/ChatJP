@@ -1,0 +1,11 @@
+# Variáveis de ambiente (nunca subir a chave de API para o Git)
+.env
+
+# Cache e ambientes virtuais Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Configurações locais do editor
+.vscode/
