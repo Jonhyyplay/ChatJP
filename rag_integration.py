@@ -28,7 +28,24 @@ from contracts import (  # Contratos compartilhados com o resto do projeto
 # ETAPA 1: CONFIGURAÇÕES E REGRAS (O QUE A IA PODE OU NÃO FAZER)
 # =============================================================================
 
-MODELO_PADRAO = os.getenv("CHATJP_MODEL", "gemma-4-31b-it")  # Usa o modelo do .env ou Gemma 4 como padrão
+load_dotenv()  # Carrega o arquivo .env antes de ler CHATJP_MODEL
+
+MODELO_PADRAO_GEMMA = "gemma-4-31b-it"
+MODELOS_DISPONIVEIS: tuple[str, ...] = (
+    "gemma-4-31b-it",
+    "gemma-4-27b-it",
+    "gemini-2.5-flash",
+    "gemini-2.5-pro",
+)
+
+
+def obter_modelo_padrao() -> str:
+    """Retorna o modelo configurado em CHATJP_MODEL ou o Gemma 4 open source por padrão."""
+    load_dotenv()
+    return (os.getenv("CHATJP_MODEL") or MODELO_PADRAO_GEMMA).strip()
+
+
+MODELO_PADRAO = obter_modelo_padrao()  # Usa o modelo do .env ou Gemma 4 como padrão
 MAX_CHUNKS_CONTEXTO = 5  # Máximo de 5 trechos por pergunta (evita excesso de ruído)
 MAX_CARACTERES_CONTEXTO = 6000  # Teto de caracteres enviados (~1.500 tokens) para controlar a janela
 MAX_OUTPUT_TOKENS = 600  # Teto de tokens na resposta da IA (respostas objetivas e rápidas)
