@@ -49,7 +49,7 @@ MODELO_PADRAO = obter_modelo_padrao()  # Usa o modelo do .env ou Gemma 4 como pa
 MAX_CHUNKS_CONTEXTO = 5  # Máximo de 5 trechos por pergunta (evita excesso de ruído)
 MAX_CARACTERES_CONTEXTO = 6000  # Teto de caracteres enviados (~1.500 tokens) para controlar a janela
 MAX_OUTPUT_TOKENS = 600  # Teto de tokens na resposta da IA (respostas objetivas e rápidas)
-SCORE_MINIMO_RELEVANCIA = 0.05  # Nota mínima de similaridade para aceitar um trecho
+SCORE_MINIMO_RELEVANCIA = 0.12  # Nota mínima de similaridade para aceitar um trecho
 TEMPERATURA_RAG = 0.2  # Baixa = mais fiel aos documentos, menos chance de inventar dados
 
 # Resposta fixa quando nenhum trecho relevante é encontrado na base.
@@ -136,7 +136,7 @@ def criar_cliente_genai(api_key: str | None = None) -> genai.Client:
         )
 
     http_options = types.HttpOptions(  # Proteções de rede da chamada
-        timeout=60_000,  # Espera no máximo 60 segundos por resposta
+        timeout=90_000,  # Espera no máximo 90 segundos por resposta
         retry_options=types.HttpRetryOptions(attempts=2),  # Tenta até 2 vezes se falhar
     )
     return genai.Client(api_key=chave, http_options=http_options)  # Cria e devolve o cliente pronto
