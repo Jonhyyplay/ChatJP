@@ -10,7 +10,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from web_app import ChatbotHTTPHandler  # noqa: E402
+from web_app import ChatbotHTTPHandler, normalizar_caminho_http  # noqa: E402
 
 ROTAS_API_SEM_PREFIXO = {"/health", "/sugestoes", "/chat"}
 
@@ -19,14 +19,7 @@ class handler(ChatbotHTTPHandler):
     """Normaliza rotas recebidas na Vercel antes de repassar ao handler base."""
 
     def _normalizar_path_vercel(self) -> None:
-        partes = urlsplit(self.path)
-        caminho = partes.path
-        if caminho in ROTAS_API_SEM_PREFIXO:
-            novo_caminho = f"/api{caminho}"
-            self.path = urlunsplit(
-                (partes.scheme, partes.netloc, novo_caminho,
-                 partes.query, partes.fragment)
-            )
+        self.path = normalizar_caminho_http(self.path, getattr(self, "headers", None))
 
     def do_GET(self) -> None:
         self._normalizar_path_vercel()

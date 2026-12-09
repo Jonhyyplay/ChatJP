@@ -125,6 +125,24 @@ body {
   border: 1px solid var(--accent-amber-border);
 }
 
+.env-badge.env-badge-real {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: #b7dfc9;
+}
+
+.env-badge.env-badge-partial {
+  background: var(--accent-blue-bg);
+  color: var(--accent-blue-text);
+  border-color: #bfd5f7;
+}
+
+.env-badge.env-badge-fallback {
+  background: var(--accent-amber-bg);
+  color: var(--accent-amber-text);
+  border-color: var(--accent-amber-border);
+}
+
 .mode-selector {
   display: inline-flex;
   align-items: center;
