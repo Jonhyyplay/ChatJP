@@ -16,18 +16,17 @@ Execução local:
 from __future__ import annotations
 
 import json
-import math
 import os
 import re
 import time
 import unicodedata
-from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from retrieval import IndiceTFIDF
 
 from contracts import (
     ChunkDocumental,
@@ -207,16 +206,6 @@ def _normalizar(texto: str) -> str:
         if unicodedata.category(ch) != "Mn"
     )
     return " ".join(sem_acento.split())
-
-
-def _tokenizar(texto: str) -> list[str]:
-    texto_norm = _normalizar(texto)
-    return [
-        token
-        for token in re.findall(r"[a-z0-9]+", texto_norm)
-        if len(token) > 1 and token not in STOPWORDS_PT
-    ]
-
 
 def _formatar_data_pt(data_alvo: date) -> str:
     dia_semana = DIAS_SEMANA_PT[data_alvo.weekday()]
@@ -420,79 +409,6 @@ def _responder_estruturado_real(pergunta: str) -> RespostaAssistente | None:
 # =============================================================================
 # MÓDULO REAL 2: BASE DE CHUNKS + RECUPERAÇÃO TF-IDF (data/processed/chunks.json)
 # =============================================================================
-
-
-class IndiceTFIDF:
-    """Índice leve TF-IDF + similaridade de cosseno usando apenas stdlib."""
-
-    def __init__(self, chunks: list[ChunkDocumental]) -> None:
-        self.chunks = chunks
-        self._idf: dict[str, float] = {}
-        self._invertido: dict[str, list[tuple[int, float]]] = defaultdict(list)
-        self._indexar()
-
-    def _indexar(self) -> None:
-        total_docs = len(self.chunks)
-        if total_docs == 0:
-            return
-
-        df: Counter[str] = Counter()
-        contagens_por_doc: list[Counter[str]] = []
-
-        for chunk in self.chunks:
-            tokens = _tokenizar(f"{chunk.documento} {chunk.categoria} {chunk.texto}")
-            contagem = Counter(tokens)
-            contagens_por_doc.append(contagem)
-            for termo in contagem:
-                df[termo] += 1
-
-        self._idf = {
-            termo: math.log((total_docs + 1) / (freq + 1)) + 1.0
-            for termo, freq in df.items()
-        }
-
-        for idx, contagem in enumerate(contagens_por_doc):
-            if not contagem:
-                continue
-            pesos = {
-                termo: (1.0 + math.log(freq)) * self._idf[termo]
-                for termo, freq in contagem.items()
-            }
-            norma = math.sqrt(sum(peso * peso for peso in pesos.values())) or 1.0
-            for termo, peso in pesos.items():
-                self._invertido[termo].append((idx, peso / norma))
-
-    def buscar(self, pergunta: str, top_k: int = 5) -> list[ChunkRecuperado]:
-        if not self.chunks:
-            return []
-
-        contagem_q = Counter(_tokenizar(pergunta))
-        if not contagem_q:
-            return []
-
-        pesos_q = {
-            termo: (1.0 + math.log(freq)) * self._idf[termo]
-            for termo, freq in contagem_q.items()
-            if termo in self._idf
-        }
-        if not pesos_q:
-            return []
-
-        norma_q = math.sqrt(sum(peso * peso for peso in pesos_q.values())) or 1.0
-        scores: dict[int, float] = defaultdict(float)
-
-        for termo, peso in pesos_q.items():
-            peso_norm = peso / norma_q
-            for doc_idx, peso_doc in self._invertido[termo]:
-                scores[doc_idx] += peso_norm * peso_doc
-
-        ordenados = sorted(scores.items(), key=lambda par: par[1], reverse=True)[:top_k]
-        return [
-            ChunkRecuperado(chunk=self.chunks[doc_idx], score=round(score, 4))
-            for doc_idx, score in ordenados
-            if score > 0.0
-        ]
-
 
 _INDICE_CHUNKS_CACHE: IndiceTFIDF | None = None
 _INDICE_INICIALIZADO = False
