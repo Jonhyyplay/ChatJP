@@ -25,7 +25,7 @@
   const MODE_DESCRIPTIONS = {
     auto: "<strong>Modo Automático:</strong> encaminha consultas objetivas (calendário, horários e contatos) para dados estruturados e consultas documentais (PPC e ementas) para RAG.",
     com_rag: "<strong>Modo Com RAG:</strong> recupera os trechos mais relevantes (TF-IDF + cosseno) e envia apenas o contexto filtrado para a LLM, reduzindo tokens e destacando documento, página e trecho.",
-    sem_rag: "<strong>Modo Sem RAG:</strong> envia o documento integral na janela de contexto para comparação direta de latência, consumo de tokens e fundamentação.",
+    sem_rag: "<strong>Modo Sem RAG:</strong> envia apenas a pergunta diretamente para a LLM, sem consulta aos documentos oficiais, para comparação direta de fundamentação, tokens e latência.",
   };
 
   const MODE_LABELS = {
@@ -298,7 +298,7 @@
     definirEstadoCarregamento(true);
     const loadingEl = adicionarIndicadorCarregamento();
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 90000);
+    const timeoutId = setTimeout(() => controller.abort(), 45000);
 
     try {
       const response = await fetch("/api/chat", {
