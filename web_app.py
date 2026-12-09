@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import time
 import unicodedata
 from datetime import date, datetime, timedelta, timezone
@@ -26,7 +25,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
-from retrieval import IndiceTFIDF
 
 from contracts import (
     ChunkDocumental,
@@ -69,6 +67,11 @@ try:
 except ImportError:
     carregar_chunks = None
 
+try:
+    from retrieval import IndiceTFIDF
+except ImportError:
+    IndiceTFIDF = None
+
 ModoSelecionado = Literal["auto", "com_rag", "sem_rag"]
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -86,15 +89,6 @@ HEADERS_ROTA_ORIGINAL = (
     "x-vercel-original-path",
     "x-matched-path",
 )
-
-STOPWORDS_PT = {
-    "a", "o", "as", "os", "de", "da", "do", "das", "dos", "e", "em", "no", "na",
-    "nos", "nas", "um", "uma", "uns", "umas", "para", "pra", "por", "com", "que",
-    "qual", "quais", "quando", "como", "onde", "quem", "se", "ao", "aos", "ou",
-    "sao", "eh", "foi", "ser", "tem", "ter", "ha", "mais", "menos", "sobre",
-    "entre", "seu", "sua", "seus", "suas", "este", "esta", "esse", "essa", "isso",
-    "isto", "pelo", "pela", "pelos", "pelas", "num", "numa",
-}
 
 DIAS_SEMANA_PT = (
     "segunda-feira",
@@ -410,7 +404,7 @@ def _responder_estruturado_real(pergunta: str) -> RespostaAssistente | None:
 # MÓDULO REAL 2: BASE DE CHUNKS + RECUPERAÇÃO TF-IDF (data/processed/chunks.json)
 # =============================================================================
 
-_INDICE_CHUNKS_CACHE: IndiceTFIDF | None = None
+_INDICE_CHUNKS_CACHE: Any = None
 _INDICE_INICIALIZADO = False
 _INDICE_ERRO: str | None = None
 
@@ -422,13 +416,16 @@ def _carregar_chunks_arquivo(caminho: Path) -> list[ChunkDocumental]:
     return [ChunkDocumental.from_dict(item) for item in dados]
 
 
-def _obter_indice_chunks() -> IndiceTFIDF | None:
+def _obter_indice_chunks() -> Any | None:
     """Carrega e indexa ``data/processed/chunks.json`` uma única vez por processo."""
     global _INDICE_CHUNKS_CACHE, _INDICE_INICIALIZADO, _INDICE_ERRO
     if _INDICE_INICIALIZADO:
         return _INDICE_CHUNKS_CACHE
 
     _INDICE_INICIALIZADO = True
+    if IndiceTFIDF is None:
+        _INDICE_ERRO = "módulo retrieval indisponível"
+        return None
     if not CHUNKS_PATH.is_file():
         _INDICE_ERRO = f"arquivo não encontrado: {CHUNKS_PATH.name}"
         return None

@@ -4,15 +4,12 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from urllib.parse import urlsplit, urlunsplit
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from web_app import ChatbotHTTPHandler, normalizar_caminho_http  # noqa: E402
-
-ROTAS_API_SEM_PREFIXO = {"/health", "/sugestoes", "/chat"}
 
 
 class handler(ChatbotHTTPHandler):
