@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatJP Acadêmico — Assistente com RAG</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">JP</div>
+        <div>
+          <h1>ChatJP Acadêmico</h1>
+          <p class="subtitle">Assistente institucional com roteamento estruturado e RAG</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <span class="env-badge" title="Usando responder_mock em web_app.py até a integração dos demais módulos">
+          Backend Mock
+        </span>
+
+        <fieldset class="mode-selector" aria-label="Modo de consulta">
+          <legend class="sr-only">Selecione o modo de resposta</legend>
+          <label class="mode-option">
+            <input type="radio" name="modo" value="auto" checked />
+            <span>Automático</span>
+          </label>
+          <label class="mode-option">
+            <input type="radio" name="modo" value="com_rag" />
+            <span>Com RAG</span>
+          </label>
+          <label class="mode-option">
+            <input type="radio" name="modo" value="sem_rag" />
+            <span>Sem RAG</span>
+          </label>
+        </fieldset>
+      </div>
+    </header>
+
+    <div class="mode-banner" id="mode-description" role="status" aria-live="polite">
+      <strong>Modo Automático:</strong> encaminha consultas objetivas (calendário, horários e contatos) para dados estruturados e consultas documentais (PPC e ementas) para RAG.
+    </div>
+
+    <main class="main-layout">
+      <aside class="suggestions-panel" aria-label="Sugestões de perguntas">
+        <div class="panel-header">
+          <h2>Sugestões rápidas</h2>
+          <p>Clique em um exemplo para testar cada frente do projeto:</p>
+        </div>
+        <div class="suggestions-list" id="suggestions-list">
+          <!-- Preenchido via /api/sugestoes -->
+        </div>
+      </aside>
+
+      <section class="chat-panel" aria-label="Conversa com o assistente">
+        <div class="messages-container" id="messages" aria-live="polite">
+          <div class="empty-state" id="empty-state">
+            <h2>Como posso ajudar hoje?</h2>
+            <p>
+              Faça uma pergunta sobre calendário acadêmico, horários de aulas, contatos institucionais,
+              pré-requisitos ou ementas — ou selecione uma sugestão ao lado.
+            </p>
+            <p class="hint">
+              Dica: alterne entre <strong>Automático</strong>, <strong>Com RAG</strong> e <strong>Sem RAG</strong>
+              para comparar fontes recuperadas, consumo de tokens e latência.
+            </p>
+          </div>
+        </div>
+
+        <form class="composer" id="chat-form" novalidate>
+          <div class="composer-input-wrap">
+            <label for="pergunta-input" class="sr-only">Digite sua pergunta</label>
+            <textarea
+              id="pergunta-input"
+              rows="2"
+              placeholder="Digite sua pergunta acadêmica... (Enter para enviar, Shift+Enter para quebrar linha)"
+              maxlength="1000"
+              required
+            ></textarea>
+          </div>
+
+          <div class="composer-actions">
+            <button type="button" class="btn btn-ghost" id="btn-limpar">
+              Limpar conversa
+            </button>
+            <button type="submit" class="btn btn-primary" id="btn-enviar">
+              <span class="btn-label">Enviar</span>
+              <span class="btn-spinner" aria-hidden="true"></span>
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
