@@ -24,11 +24,19 @@ from urllib.parse import urlparse
 
 from contracts import (
     ChunkDocumental,
+    ChunkRecuperado,
     FonteReferencia,
     ModoResposta,
     RespostaAssistente,
     ResultadoConsultaEstruturada,
 )
+
+try:
+    from dotenv import load_dotenv
+    from rag_integration import responder_rag
+except ImportError:
+    load_dotenv = None
+    responder_rag = None
 
 ModoSelecionado = Literal["auto", "com_rag", "sem_rag"]
 
@@ -503,30 +511,53 @@ def responder_mock(
     )
 
 
+def _rag_llm_disponivel() -> bool:
+    """Verifica se a camada real de LLM/RAG está instalada e com GEMINI_API_KEY configurada."""
+    if responder_rag is None:
+        return False
+    if load_dotenv is not None:
+        load_dotenv()
+    return bool(os.getenv("GEMINI_API_KEY"))
+
+
+def _recuperar_chunks_provisorio(pergunta: str) -> list[ChunkRecuperado]:
+    """Recuperação simples sobre MOCK_CHUNKS enquanto a branch de retrieval real não entra."""
+    pergunta_norm = _normalizar(pergunta)
+    if any(termo in pergunta_norm for termo in ("calculo", "pre-requisito", "prerequisito")):
+        selecionados = MOCK_CHUNKS["calculo_iii"]
+    elif any(termo in pergunta_norm for termo in ("banco de dados", "ementa", "conteudos")):
+        selecionados = MOCK_CHUNKS["banco_de_dados"]
+    elif "estagio" in pergunta_norm:
+        selecionados = MOCK_CHUNKS["estagio"]
+    else:
+        return []
+
+    scores = (0.89, 0.74, 0.68)
+    return [
+        ChunkRecuperado(chunk=chunk, score=scores[idx % len(scores)])
+        for idx, chunk in enumerate(selecionados)
+    ]
+
+
 def responder_pergunta(
     pergunta: str,
     modo: ModoSelecionado = "auto",
 ) -> RespostaAssistente:
     """Ponto único de entrada chamado pela rota ``POST /api/chat``.
 
-    =========================================================================
-    PONTO DE INTEGRAÇÃO COM O BACKEND REAL / RAG (QUANDO OS OUTROS PRs ENTRAREM)
-    -------------------------------------------------------------------------
-    Substitua a chamada abaixo a ``responder_mock`` pelo orquestrador real que:
-      1. Recebe ``pergunta`` e ``modo`` ('auto' | 'com_rag' | 'sem_rag');
-      2. No modo 'auto', executa o Query Router (dados estruturados vs. RAG);
-      3. No modo 'com_rag', consulta o índice TF-IDF + similaridade de cosseno
-         e envia os Top-K chunks ao cliente Gemini (ChatJP);
-      4. No modo 'sem_rag', envia o contexto integral respeitando a janela da LLM;
-      5. Retorna uma instância de ``contracts.RespostaAssistente`` preenchida
-         com ``resposta``, ``modo``, ``fontes`` (documento, pagina, trecho),
-         ``tokens_entrada``, ``tokens_saida``, ``latencia_ms`` e ``sem_evidencia``.
-
-    Exemplo futuro:
-        from orchestrator import responder_academico
-        return responder_academico(pergunta=pergunta, modo=modo)
-    =========================================================================
+    Quando ``GEMINI_API_KEY`` está configurada, utiliza a integração real em
+    ``rag_integration.responder_rag``. Caso contrário, mantém o fallback
+    para ``responder_mock``.
     """
+    if _rag_llm_disponivel() and responder_rag is not None:
+        modo_efetivo: ModoResposta = "sem_rag" if modo == "sem_rag" else "com_rag"
+        chunks = _recuperar_chunks_provisorio(pergunta) if modo_efetivo == "com_rag" else []
+        return responder_rag(
+            pergunta=pergunta,
+            chunks_recuperados=chunks,
+            modo=modo_efetivo,
+        )
+
     return responder_mock(pergunta=pergunta, modo=modo)
 
 
@@ -569,7 +600,8 @@ class ChatbotHTTPHandler(BaseHTTPRequestHandler):
             return
 
         if rota == "/api/health":
-            self._enviar_json(HTTPStatus.OK, {"status": "ok", "backend": "mock"})
+            backend = "rag_llm" if _rag_llm_disponivel() else "mock"
+            self._enviar_json(HTTPStatus.OK, {"status": "ok", "backend": backend})
             return
 
         if rota.startswith("/static/"):
