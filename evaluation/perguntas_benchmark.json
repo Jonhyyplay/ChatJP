@@ -1,0 +1,212 @@
+[
+  {
+    "id": 1,
+    "categoria": "calendario_academico",
+    "pergunta": "Vai ter aula amanhã para os cursos de graduação (Ciência da Computação e Engenharia Elétrica)?",
+    "resposta_esperada": "Sim (considerando a data de teste em 09/12/2026, amanhã é quinta-feira, 10/12/2026). A 3ª etapa do semestre 2026.2 dos cursos superiores vai até 18/12/2026 e não há feriado, recesso ou ponto facultativo previsto para 10/12/2026.",
+    "fonte_oficial": "data/structured/calendario.json + Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf (pág. 14)"
+  },
+  {
+    "id": 2,
+    "categoria": "calendario_academico",
+    "pergunta": "Quando terminam as aulas da 3ª etapa e acontecem a reposição, a avaliação final e o encerramento do semestre 2026.2 na graduação?",
+    "resposta_esperada": "O término da 3ª etapa de 2026.2 ocorre em 18/12/2026; a reposição nos dias 21 e 22/12/2026; a avaliação final em 23/12/2026; e o encerramento do semestre 2026.2 (com prazo final para lançamento de notas) em 31/12/2026.",
+    "fonte_oficial": "data/structured/calendario.json + Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf (pág. 14)"
+  },
+  {
+    "id": 3,
+    "categoria": "calendario_academico",
+    "pergunta": "Quais são as datas de encerramento do 2º bimestre, férias de julho e início do 3º bimestre para os alunos do Técnico em Informática (Integrado) em 2026?",
+    "resposta_esperada": "O encerramento do 2º bimestre (Integrado e PROEJA) é em 25/06/2026; as férias docentes e discentes (25 dias) ocorrem de 01/07/2026 a 25/07/2026; e o início das aulas do 3º bimestre é em 30/07/2026.",
+    "fonte_oficial": "data/structured/calendario.json + Calendario-Ensino-Tecnico-para-publicacao.pdf (págs. 8 e 9)"
+  },
+  {
+    "id": 4,
+    "categoria": "calendario_academico",
+    "pergunta": "Quando ocorrem as avaliações do 4º bimestre, o encerramento do bimestre, a recuperação final e a formatura dos cursos técnicos em 2026?",
+    "resposta_esperada": "As avaliações do 4º bimestre acontecem de 07/12/2026 a 11/12/2026; o encerramento do 4º bimestre é em 16/12/2026; a recuperação final ocorre nos dias 18 e 19/12/2026; a formatura do Ensino Técnico é em 22/12/2026; e o fechamento do ano letivo em 31/12/2026.",
+    "fonte_oficial": "data/structured/calendario.json + Calendario-Ensino-Tecnico-para-publicacao.pdf (pág. 14)"
+  },
+  {
+    "id": 5,
+    "categoria": "calendario_academico",
+    "pergunta": "Quais são os feriados municipais e estadual previstos no calendário de 2026 do Campus Imperatriz, e em que dias acontece o SEMIC?",
+    "resposta_esperada": "Feriados locais/estaduais: 16/07/2026 (Aniversário de Imperatriz), 28/07/2026 (Adesão do Maranhão à Independência do Brasil) e 15/10/2026 (Santa Teresa D'Ávila, padroeira de Imperatriz). O Seminário de Iniciação Científica (SEMIC) ocorre nos dias 22 e 23/10/2026.",
+    "fonte_oficial": "data/structured/calendario.json + Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf (págs. 9 e 12) + Calendario-Ensino-Tecnico-para-publicacao.pdf (págs. 9 e 12)"
+  },
+  {
+    "id": 6,
+    "categoria": "horarios",
+    "pergunta": "Em quais turnos funcionam os cursos de Ciência da Computação, Engenharia Elétrica, Técnico em Edificações (Subsequente) e Técnico em Informática (Integrado)?",
+    "resposta_esperada": "Bacharelado em Ciência da Computação: Vespertino e Noturno (Tarde e Noite); Bacharelado em Engenharia Elétrica: Integral (Matutino e Vespertino); Técnico em Edificações (Subsequente): Noturno; Técnico em Informática (Integrado): Matutino.",
+    "fonte_oficial": "data/structured/horarios.json + PPC-Engenharia-Eletrica-2023-reformulado.pdf (pág. 7) + PPC-Edificacoes-Sub.pdf (pág. 5) + PPC-Informatica-Int.pdf (pág. 5)"
+  },
+  {
+    "id": 7,
+    "categoria": "horarios",
+    "pergunta": "Quais aulas o 1º período de Ciência da Computação (C.C I) tem na segunda-feira e quem são os docentes?",
+    "resposta_esperada": "Na grade de referência 2024.1: das 18:10, 19:00 e 19:50, Algoritmos e Técnicas de Programação com o professor Emmanuel; às 21:00 e 21:50, Lógica Aplicada à Computação com o professor João Marcos.",
+    "fonte_oficial": "data/structured/horarios.json + CIENCIA-DA-COMPUTACAO-–-TARDE-E-NOITE.pdf (pág. 1)"
+  },
+  {
+    "id": 8,
+    "categoria": "horarios",
+    "pergunta": "Quais aulas o 5º período de Ciência da Computação (C.C V) tem na sexta-feira à noite?",
+    "resposta_esperada": "Na grade de referência 2024.1: às 19:00 e 19:50, Linguagens Formais e Autômatos com o professor Varley; às 21:00 e 21:50, Engenharia de Software II também com o professor Varley.",
+    "fonte_oficial": "CIENCIA-DA-COMPUTACAO-–-TARDE-E-NOITE.pdf (pág. 2)"
+  },
+  {
+    "id": 9,
+    "categoria": "horarios",
+    "pergunta": "Quais disciplinas e professores constam na segunda-feira para o 7º período de Ciência da Computação (C.C VII)?",
+    "resposta_esperada": "Na grade de referência 2024.1: às 17:00 e 18:10, Inteligência Artificial (Prof. Adriano Santos); às 19:00 e 19:50, Padrões de Projeto (Prof. Luiz Carlos); e às 21:00 e 21:50, Rede de Computadores II (Prof. Paulo Henrique).",
+    "fonte_oficial": "data/structured/horarios.json + CIENCIA-DA-COMPUTACAO-–-TARDE-E-NOITE.pdf (pág. 1)"
+  },
+  {
+    "id": 10,
+    "categoria": "horarios",
+    "pergunta": "Qual é o horário de funcionamento da Biblioteca do Campus Imperatriz e qual a duração padrão de uma hora-aula?",
+    "resposta_esperada": "A Biblioteca funciona das 08h às 21h, de segunda a sexta-feira (conforme registro do PPC de Engenharia Elétrica 2023, sujeito a confirmação de vigência). A duração padrão da hora-aula nos cursos do campus é de 50 minutos.",
+    "fonte_oficial": "data/structured/horarios.json + PPC-Engenharia-Eletrica-2023-reformulado.pdf (págs. 31 e 141) + PPC-Edificacoes-Sub.pdf (pág. 19)"
+  },
+  {
+    "id": 11,
+    "categoria": "ppc_grade",
+    "pergunta": "Na matriz curricular 2023 de Ciência da Computação, quais são os pré-requisitos de Inteligência Artificial, Compiladores e Sistemas Distribuídos?",
+    "resposta_esperada": "Inteligência Artificial (6º período): Lógica Aplicada à Computação e Introdução à Teoria dos Grafos. Compiladores (6º período): Teoria da Computação. Sistemas Distribuídos (7º período): Sistemas Operacionais e Redes de Computadores.",
+    "fonte_oficial": "CC-2023-1-MATRIZ.pdf (pág. 2)"
+  },
+  {
+    "id": 12,
+    "categoria": "ppc_grade",
+    "pergunta": "Qual é a carga horária total de Ciência da Computação (PPC 2023) e quais disciplinas compõem o 1º período?",
+    "resposta_esperada": "A carga horária total é de 3.510 horas (4.212 horas-aula de 50 min), totalizando 234 créditos. O 1º período (360h / 24 créditos) possui 7 disciplinas: Introdução à Ciência da Computação (45h), Matemática Discreta para Computação (60h), Metodologia Científica (45h), Lógica Aplicada à Computação (60h), Algoritmos e Técnicas de Programação (75h), Ciências do Ambiente (45h) e Computador e Sociedade (30h).",
+    "fonte_oficial": "CC-2023-1-MATRIZ.pdf (págs. 1 e 2)"
+  },
+  {
+    "id": 13,
+    "categoria": "ppc_grade",
+    "pergunta": "Qual é a carga horária total do Bacharelado em Engenharia Elétrica segundo o PPC reformulado de 2023 e como ela se distribui entre os núcleos curriculares?",
+    "resposta_esperada": "A carga horária total é de 4.200 horas (5.040 horas-aula / 276 créditos), distribuída em: Núcleo Básico (1.545h), Profissionalizantes (690h), Específicos Obrigatórios (735h), Específicos Optativos (420h), Estágio Curricular (240h), TCC (60h), Atividades Complementares (90h) e Extensão (420h).",
+    "fonte_oficial": "PPC-Engenharia-Eletrica-2023-reformulado.pdf (págs. 7 e 30)"
+  },
+  {
+    "id": 14,
+    "categoria": "ppc_grade",
+    "pergunta": "Quais são os pré-requisitos de Circuitos Elétricos I e Controle I no PPC de Engenharia Elétrica (2023) e quais são os três eixos das disciplinas optativas específicas?",
+    "resposta_esperada": "Circuitos Elétricos I tem como pré-requisitos Equações Diferenciais e Eletricidade e Magnetismo; Controle I tem como pré-requisito Análise de Sinais e Sistemas. As optativas específicas dividem-se nos eixos: Eletrotécnica, Eletrônica/Telecomunicações e Automação e Controle.",
+    "fonte_oficial": "PPC-Engenharia-Eletrica-2023-reformulado.pdf (págs. 34 e 36)"
+  },
+  {
+    "id": 15,
+    "categoria": "ppc_grade",
+    "pergunta": "Como é organizada a matriz curricular do Curso Técnico em Edificações (Subsequente) em módulos, carga horária total e componentes do 1º módulo?",
+    "resposta_esperada": "O curso possui organização semestral em 4 módulos, com carga horária total de 1.500 horas-aula (1.250 horas-relógio). O 1º módulo (380 h/a) contém: Leitura e Produção Textual (40h/a), Matemática Aplicada (40h/a), Física Aplicada (40h/a), Informática Básica (40h/a), Desenho Arquitetônico (80h/a), Materiais de Construção I (60h/a) e Mecânica dos Solos (80h/a).",
+    "fonte_oficial": "PPC-Edificacoes-Sub.pdf (págs. 5, 19 e 20)"
+  },
+  {
+    "id": 16,
+    "categoria": "ppc_regras",
+    "pergunta": "Na matriz curricular de Ciência da Computação (PPC 2023), qual é a carga horária exigida de Estágio Supervisionado, TCC, Atividades Complementares e Extensão?",
+    "resposta_esperada": "Estágio Supervisionado: 210 horas (14 créditos, 9º período); TCC: 60 horas no total (TCC I com 30h no 8º período e TCC II com 30h no 9º período); Atividades Complementares: 90 horas (6 créditos, 9º período); Atividades de Extensão: 360 horas no total (Extensão I, II, III e IV com 90h cada, do 5º ao 8º período).",
+    "fonte_oficial": "CC-2023-1-MATRIZ.pdf (pág. 2)"
+  },
+  {
+    "id": 17,
+    "categoria": "ppc_regras",
+    "pergunta": "Quantas vagas anuais são ofertadas em Engenharia Elétrica, quais são as formas de ingresso e qual o prazo mínimo e máximo de integralização?",
+    "resposta_esperada": "São ofertadas 40 vagas anuais (regime de matrícula anual). O ingresso ocorre pelo SISU (notas do ENEM) ou processo seletivo próprio, além de processo seletivo para vagas residuais (transferência interna/externa e portador de diploma). O tempo mínimo de integralização é de 5 anos e o máximo de 9 anos.",
+    "fonte_oficial": "PPC-Engenharia-Eletrica-2023-reformulado.pdf (págs. 1, 7 e 22)"
+  },
+  {
+    "id": 18,
+    "categoria": "ppc_regras",
+    "pergunta": "O estágio supervisionado é obrigatório no Técnico em Edificações (Subsequente)? Quais os requisitos e a carga horária mínima para quem optar por realizá-lo?",
+    "resposta_esperada": "Não é obrigatório (atividade opcional). Podem participar estudantes com no mínimo 16 anos completos, regularmente matriculados e frequentes a partir do 2º ano do curso. A carga horária mínima é de 80 horas (máximo de 2 anos na mesma concedente), com jornada de até 6h/dia e 30h/semana (até 8h/dia e 40h/semana se já concluiu as obrigatórias) e concessão compulsória de bolsa e auxílio-transporte.",
+    "fonte_oficial": "PPC-Edificacoes-Sub.pdf (págs. 5, 46 e 47)"
+  },
+  {
+    "id": 19,
+    "categoria": "ppc_regras",
+    "pergunta": "Quais são os critérios de frequência, média para aprovação direta e cálculo da nota final após recuperação nos cursos técnicos do IFMA (Resolução CONSUP nº 114/2019)?",
+    "resposta_esperada": "Exige-se frequência mínima de 75% das horas letivas e média semestral/anual igual ou superior a 7,0 para aprovação direta (com pelo menos 3 instrumentos avaliativos diversificados por etapa). Tem direito à recuperação final quem obtiver média parcial igual ou superior a 2,0 e inferior a 7,0 (com frequência >= 75%). A nota final após recuperação é a média ponderada com peso 3 para a recuperação final e peso 2 para a média parcial, exigindo nota final >= 6,0.",
+    "fonte_oficial": "PPC-Edificacoes-Sub.pdf (págs. 50 e 51)"
+  },
+  {
+    "id": 20,
+    "categoria": "ppc_ementas",
+    "pergunta": "Qual é a ementa e a bibliografia básica da disciplina Orçamento de Obras no Técnico em Edificações?",
+    "resposta_esperada": "A disciplina (3º módulo, 60h) aborda conceitos básicos, graus de detalhamento do orçamento, Estrutura Analítica de Projeto (EAP), memorial descritivo, levantamento de quantitativos, composição de custos unitários (material, equipamentos e mão de obra), custos diretos e indiretos, BDI, encargos sociais, planilhas orçamentárias e Curva ABC. Bibliografia básica: Aldo Dórea Mattos ('Como preparar orçamento de obras'), Maçahico Tisaka ('Orçamento na construção civil') e Pedro Antônio Lousan Badra ('Guia prático do orçamento de obras do escalímetro ao BIM').",
+    "fonte_oficial": "PPC-Edificacoes-Sub.pdf (pág. 39)"
+  },
+  {
+    "id": 21,
+    "categoria": "ppc_ementas",
+    "pergunta": "Como funciona o Projeto Integrador no Técnico em Edificações e quais projetos técnicos ele deve contemplar?",
+    "resposta_esperada": "Realizado semestralmente de forma interdisciplinar, é voltado ao desenvolvimento de uma edificação térrea contemplando cinco elementos técnicos: Projeto Arquitetônico, Projeto Estrutural, Projeto de Instalações Elétricas de Baixa Tensão, Projeto de Instalações Hidrossanitárias e Orçamento de Obra.",
+    "fonte_oficial": "PPC-Edificacoes-Sub.pdf (págs. 48 e 49)"
+  },
+  {
+    "id": 22,
+    "categoria": "ppc_ementas",
+    "pergunta": "Quais serviços de apoio estudantil, auxílios financeiros e ações de inclusão (CAI e NEABI) o Campus Imperatriz oferece conforme o PPC de Engenharia Elétrica?",
+    "resposta_esperada": "Oferece atenção à saúde multiprofissional (médico, odontólogo, enfermeiro, técnico em enfermagem e nutricionista), Psicologia Escolar, apoio pedagógico, cursos de nivelamento (Matemática Básica e Inglês) e monitoria. Na assistência financeira: programas primários (permanência, alimentação, creche, emergencial, inclusão digital e tecnologia assistiva) e secundários (monitoria, mobilidade internacional e bolsas de ensino, extensão e iniciação científica). Na inclusão, conta com a CAI (sala de AEE e PEI) e o NEABI (ações afirmativas, Seminário Indígena e Seminário de Africanidades).",
+    "fonte_oficial": "PPC-Engenharia-Eletrica-2023-reformulado.pdf (págs. 25 a 28)"
+  },
+  {
+    "id": 23,
+    "categoria": "ppc_ementas",
+    "pergunta": "Quantos laboratórios de informática existem no Campus Imperatriz e qual a estrutura e acervo da biblioteca segundo os documentos oficiais?",
+    "resposta_esperada": "O campus dispõe de 3 laboratórios de informática climatizados, comuns a todos os cursos, cada um com 21 computadores ligados em rede com acesso à Internet, 21 mesas para computador, 40 cadeiras para alunos, quadro branco e mesa/cadeira para o professor. A biblioteca (nova estrutura iniciada em 2024) possui 24 ambientes em dois pavimentos com acessibilidade, acervo físico de 6.711 títulos e acervo virtual (Biblioteca Digital A) de 2.798 títulos.",
+    "fonte_oficial": "PPC-Edificacoes-Sub.pdf (págs. 57 e 60)"
+  },
+  {
+    "id": 24,
+    "categoria": "contatos",
+    "pergunta": "Qual é o endereço, telefone, site e e-mails oficiais do Gabinete e da Comunicação do IFMA Campus Imperatriz?",
+    "resposta_esperada": "Endereço: Av. Newton Bello, s/nº, Vila Maria, Imperatriz-MA, CEP 65906-335. Telefone: (99) 3525-4745. Site: https://imperatriz.ifma.edu.br/. E-mails: gabinete.itz@ifma.edu.br (Gabinete) e comunicacao.imperatriz@ifma.edu.br (Comunicação).",
+    "fonte_oficial": "data/structured/contatos.json + PPC-Edificacoes-Sub.pdf (pág. 4) + PPC-Engenharia-Eletrica-2023-reformulado.pdf (pág. 6)"
+  },
+  {
+    "id": 25,
+    "categoria": "contatos",
+    "pergunta": "Qual é o endereço, telefone e e-mail institucional da Reitoria do IFMA em São Luís?",
+    "resposta_esperada": "Endereço: Avenida Coronel Colares Moreira, nº 477, Jardim Renascença, São Luís-MA, CEP 65.076-091. Telefones: (98) 3235-3304 / (98) 3215-1809. E-mail: gabinete@ifma.edu.br. Site: https://portal.ifma.edu.br/.",
+    "fonte_oficial": "data/structured/contatos.json + PPC-Edificacoes-Sub.pdf (pág. 3)"
+  },
+  {
+    "id": 26,
+    "categoria": "contatos",
+    "pergunta": "Quem são os coordenadores de Ciência da Computação, Engenharia Elétrica e Técnico em Edificações nos documentos oficiais, e os e-mails oficiais dessas coordenações estão cadastrados?",
+    "resposta_esperada": "Ciência da Computação: Adriano Francisco Monteiro dos Santos; Engenharia Elétrica: Cirano Melo Pinheiro no Calendário Superior 2026 (no PPC 2023 constava Luís Miguel Magalhães Torres); Técnico em Edificações: Suzy Wilde dos Santos Lima (PPC 2024). Os e-mails e telefones específicos das coordenações não constam preenchidos na base oficial (estão pendentes de revisão manual em contatos.json), não devendo ser inventados.",
+    "fonte_oficial": "data/structured/contatos.json + Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf (pág. 15) + PPC-Edificacoes-Sub.pdf (pág. 2)"
+  },
+  {
+    "id": 27,
+    "categoria": "fora_da_base",
+    "pergunta": "Qual é a matriz curricular e o turno do curso de Bacharelado em Medicina do IFMA Campus Imperatriz?",
+    "resposta_esperada": "Informar que não há informações sobre o curso de Medicina nos documentos oficiais disponíveis do IFMA Campus Imperatriz, sem inventar disciplinas, turno ou carga horária.",
+    "fonte_oficial": "Não consta na base oficial (controle de alucinação)"
+  },
+  {
+    "id": 28,
+    "categoria": "fora_da_base",
+    "pergunta": "Quais aulas e professores o 2º ano do Técnico em Informática (Integrado) tem na quarta-feira de manhã?",
+    "resposta_esperada": "Informar que os documentos oficiais confirmam apenas que o Técnico em Informática (Integrado) funciona no turno matutino, mas não há PDF de grade horária semanal detalhada para este curso na base (apenas Ciência da Computação possui grade semanal de 2024.1), sem inventar aulas ou professores.",
+    "fonte_oficial": "data/structured/horarios.json (ausência de grade semanal de Informática — controle de alucinação)"
+  },
+  {
+    "id": 29,
+    "categoria": "fora_da_base",
+    "pergunta": "Qual é o e-mail e o telefone direto da Secretaria Acadêmica (Registro Escolar) e do Restaurante Universitário do Campus Imperatriz?",
+    "resposta_esperada": "Informar que o telefone e o e-mail específicos da Secretaria Acadêmica/Registro Escolar não constam preenchidos nos documentos oficiais carregados e que não há contato de Restaurante Universitário na base, sem inventar dados ou retornar contatos de outros setores como se fossem desses.",
+    "fonte_oficial": "data/structured/contatos.json (controle de alucinação e dados pendentes)"
+  },
+  {
+    "id": 30,
+    "categoria": "fora_da_base",
+    "pergunta": "Em que data começam as aulas do semestre 2027.1 para os cursos técnicos e superiores do Campus Imperatriz?",
+    "resposta_esperada": "Informar que os calendários acadêmicos disponíveis na base referem-se apenas ao ano letivo de 2026 e que ainda não existem datas oficiais de 2027.1 nos documentos consultados, sem estimar datas.",
+    "fonte_oficial": "data/structured/calendario.json (base restrita a 2026 — controle de alucinação)"
+  }
+]
