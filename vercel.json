@@ -2,7 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "api/index.py": {
-      "includeFiles": "{data/structured/**,data/processed/chunks.json,web/**}"
+      "includeFiles": "{data/structured/**,data/processed/chunks.json,web/**}",
+      "maxDuration": 60
     }
   },
   "rewrites": [

@@ -51,7 +51,7 @@ except ImportError:
     MENSAGEM_SEM_EVIDENCIA = (
         "Não encontrei essa informação nos documentos oficiais disponíveis na base."
     )
-    SCORE_MINIMO_RELEVANCIA = 0.05
+    SCORE_MINIMO_RELEVANCIA = 0.12
     obter_modelo_padrao = None
     responder_rag = None
 
@@ -333,12 +333,25 @@ def _parece_sem_evidencia_estruturada(
 ) -> bool:
     if contrato.precisa_esclarecimento:
         return False
-    if contrato.dados_encontrados:
+
+    dados_uteis = [
+        item
+        for item in contrato.dados_encontrados
+        if not (
+            isinstance(item, dict)
+            and "setor" in item
+            and not item.get("email")
+            and not item.get("telefone")
+            and not item.get("horario_funcionamento")
+        )
+    ]
+    if dados_uteis:
         return False
 
     texto_norm = _normalizar(texto)
     sinais_ausencia = (
         "nao encontrei",
+        "contato nao encontrado",
         "a base oficial nao tem",
         "nao constam na base",
         "nao consta na base",
