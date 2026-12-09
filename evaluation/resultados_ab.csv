@@ -1,0 +1,13 @@
+id,categoria,modo,pergunta,resposta_esperada,resposta_chatbot,tempo_segundos,tokens_consumidos,acerto,alucinacao
+1,calendario_academico,SEM_RAG,Vai ter aula amanhã?,[Preencher com o gabarito oficial do calendário do campus],[Resposta simulada SEM RAG para: Vai ter aula amanhã?],0.101,1200,,
+1,calendario_academico,COM_RAG,Vai ter aula amanhã?,[Preencher com o gabarito oficial do calendário do campus],[Resposta simulada COM RAG para: Vai ter aula amanhã?],0.101,350,,
+2,horarios,SEM_RAG,Quais aulas tenho sexta à noite?,[Preencher com a grade de horários oficial],[Resposta simulada SEM RAG para: Quais aulas tenho sexta à noite?],0.1,1200,,
+2,horarios,COM_RAG,Quais aulas tenho sexta à noite?,[Preencher com a grade de horários oficial],[Resposta simulada COM RAG para: Quais aulas tenho sexta à noite?],0.101,350,,
+3,ppc_ementas,SEM_RAG,Quais são os pré-requisitos da disciplina de Inteligência Artificial?,[Preencher com os pré-requisitos reais do PPC],[Resposta simulada SEM RAG para: Quais são os pré-requisitos da disciplina de Inteligência Artificial?],0.101,1200,,
+3,ppc_ementas,COM_RAG,Quais são os pré-requisitos da disciplina de Inteligência Artificial?,[Preencher com os pré-requisitos reais do PPC],[Resposta simulada COM RAG para: Quais são os pré-requisitos da disciplina de Inteligência Artificial?],0.101,350,,
+4,contatos,SEM_RAG,Qual é o contato institucional do coordenador do curso?,[Preencher com o e-mail/contato oficial],[Resposta simulada SEM RAG para: Qual é o contato institucional do coordenador do curso?],0.103,1200,,
+4,contatos,COM_RAG,Qual é o contato institucional do coordenador do curso?,[Preencher com o e-mail/contato oficial],[Resposta simulada COM RAG para: Qual é o contato institucional do coordenador do curso?],0.101,350,,
+5,calendario_academico,SEM_RAG,Quando começa o período de provas finais?,[Preencher com a data oficial do calendário],[Resposta simulada SEM RAG para: Quando começa o período de provas finais?],0.102,1200,,
+5,calendario_academico,COM_RAG,Quando começa o período de provas finais?,[Preencher com a data oficial do calendário],[Resposta simulada COM RAG para: Quando começa o período de provas finais?],0.108,350,,
+6,ppc_ementas,SEM_RAG,Qual é a carga horária total exigida para atividades complementares?,[Preencher com o valor do PPC],[Resposta simulada SEM RAG para: Qual é a carga horária total exigida para atividades complementares?],0.151,1200,,
+6,ppc_ementas,COM_RAG,Qual é a carga horária total exigida para atividades complementares?,[Preencher com o valor do PPC],[Resposta simulada COM RAG para: Qual é a carga horária total exigida para atividades complementares?],0.141,350,,

@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1,
+    "categoria": "calendario_academico",
+    "pergunta": "Vai ter aula amanhã?",
+    "resposta_esperada": "[Preencher com o gabarito oficial do calendário do campus]",
+    "fonte_oficial": "Calendário Acadêmico"
+  },
+  {
+    "id": 2,
+    "categoria": "horarios",
+    "pergunta": "Quais aulas tenho sexta à noite?",
+    "resposta_esperada": "[Preencher com a grade de horários oficial]",
+    "fonte_oficial": "Horário de Aulas"
+  },
+  {
+    "id": 3,
+    "categoria": "ppc_ementas",
+    "pergunta": "Quais são os pré-requisitos da disciplina de Inteligência Artificial?",
+    "resposta_esperada": "[Preencher com os pré-requisitos reais do PPC]",
+    "fonte_oficial": "PPC / Ementas"
+  },
+  {
+    "id": 4,
+    "categoria": "contatos",
+    "pergunta": "Qual é o contato institucional do coordenador do curso?",
+    "resposta_esperada": "[Preencher com o e-mail/contato oficial]",
+    "fonte_oficial": "Contatos Institucionais"
+  },
+  {
+    "id": 5,
+    "categoria": "calendario_academico",
+    "pergunta": "Quando começa o período de provas finais?",
+    "resposta_esperada": "[Preencher com a data oficial do calendário]",
+    "fonte_oficial": "Calendário Acadêmico"
+  },
+  {
+    "id": 6,
+    "categoria": "ppc_ementas",
+    "pergunta": "Qual é a carga horária total exigida para atividades complementares?",
+    "resposta_esperada": "[Preencher com o valor do PPC]",
+    "fonte_oficial": "PPC"
+  }
+]
