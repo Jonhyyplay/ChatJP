@@ -3,6 +3,7 @@
   const emptyStateEl = document.getElementById("empty-state");
   const suggestionsListEl = document.getElementById("suggestions-list");
   const modeDescriptionEl = document.getElementById("mode-description");
+  const backendBadgeEl = document.getElementById("backend-badge");
   const formEl = document.getElementById("chat-form");
   const inputEl = document.getElementById("pergunta-input");
   const btnEnviarEl = document.getElementById("btn-enviar");
@@ -11,8 +12,8 @@
 
   const FALLBACK_SUGESTOES = [
     { categoria: "Calendário / data relativa", pergunta: "Vai ter aula amanhã?" },
-    { categoria: "Horários", pergunta: "Quais disciplinas acontecem sexta à noite?" },
-    { categoria: "Contatos", pergunta: "Qual o contato institucional do professor Carlos Silva?" },
+    { categoria: "Horários", pergunta: "Quais aulas o 1º período tem na segunda?" },
+    { categoria: "Contatos", pergunta: "Qual o contato do gabinete do campus?" },
     { categoria: "Pré-requisitos", pergunta: "Quais são os pré-requisitos de Cálculo III?" },
     { categoria: "Ementas", pergunta: "Quais conteúdos são abordados em Banco de Dados?" },
     {
@@ -416,6 +417,47 @@
     inputEl.focus();
   });
 
+  async function carregarStatusBackend() {
+    if (!backendBadgeEl) return;
+
+    try {
+      const resp = await fetch("/api/health");
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = await resp.json();
+      const modulos = data.modulos || {};
+      const rotAtivo = Boolean(modulos.roteador_estruturado && modulos.roteador_estruturado.ativo);
+      const chunksAtivo = Boolean(modulos.base_chunks && modulos.base_chunks.ativo);
+      const llmAtivo = Boolean(modulos.llm_rag && modulos.llm_rag.ativo);
+      const totalChunks = modulos.base_chunks ? modulos.base_chunks.total_chunks : 0;
+
+      backendBadgeEl.classList.remove("env-badge-real", "env-badge-partial", "env-badge-fallback");
+
+      if (data.modo_operacao === "real" || (rotAtivo && chunksAtivo && llmAtivo)) {
+        backendBadgeEl.textContent = "Dados Reais + RAG";
+        backendBadgeEl.classList.add("env-badge-real");
+      } else if (data.modo_operacao === "parcial" || rotAtivo || chunksAtivo) {
+        backendBadgeEl.textContent = llmAtivo ? "Dados Parciais + RAG" : "Dados Reais (sem LLM)";
+        backendBadgeEl.classList.add("env-badge-partial");
+      } else {
+        backendBadgeEl.textContent = "Modo Fallback";
+        backendBadgeEl.classList.add("env-badge-fallback");
+      }
+
+      const detalhes = [
+        `Roteador estruturado: ${rotAtivo ? "ativo (data/structured)" : "fallback"}`,
+        `Base de chunks: ${chunksAtivo ? `ativa (${totalChunks} chunks)` : "fallback"}`,
+        `LLM/RAG: ${llmAtivo ? `ativo (${(modulos.llm_rag && modulos.llm_rag.modelo) || "padrão"})` : "inativo (fallback)"}`,
+      ];
+      backendBadgeEl.title = detalhes.join(" | ");
+    } catch {
+      backendBadgeEl.textContent = "Status indisponível";
+      backendBadgeEl.classList.remove("env-badge-real", "env-badge-partial");
+      backendBadgeEl.classList.add("env-badge-fallback");
+      backendBadgeEl.title = "Não foi possível consultar /api/health.";
+    }
+  }
+
   atualizarDescricaoModo();
+  carregarStatusBackend();
   carregarSugestoes();
 })();

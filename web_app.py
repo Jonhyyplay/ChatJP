@@ -1,9 +1,13 @@
 """Interface web leve para o Chatbot Acadêmico com RAG (ChatJP).
 
-Servidor HTTP simples baseado apenas na biblioteca padrão do Python, consumindo
-os contratos definidos em ``contracts.py``. Enquanto os demais módulos (extração,
-TF-IDF/RAG, roteamento estruturado e integração LLM) são desenvolvidos em PRs
-paralelos, este módulo usa ``responder_mock`` para simular os fluxos completos.
+Servidor HTTP simples baseado na biblioteca padrão do Python, consumindo os
+contratos definidos em ``contracts.py`` e conectado aos módulos reais do projeto:
+  - ``query_router`` (consultas estruturadas em ``data/structured/``);
+  - ``data/processed/chunks.json`` (recuperação TF-IDF + similaridade de cosseno);
+  - ``rag_integration.responder_rag`` (geração fundamentada via Gemini/Gemma).
+
+Mantém fallback seguro caso algum arquivo de dados ou ``GEMINI_API_KEY`` não
+esteja disponível no ambiente.
 
 Execução local:
     python web_app.py
@@ -12,15 +16,18 @@ Execução local:
 from __future__ import annotations
 
 import json
+import math
 import os
+import re
 import time
 import unicodedata
+from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Literal
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from contracts import (
     ChunkDocumental,
@@ -33,16 +40,62 @@ from contracts import (
 
 try:
     from dotenv import load_dotenv
-    from rag_integration import responder_rag
 except ImportError:
     load_dotenv = None
+
+try:
+    from rag_integration import (
+        MENSAGEM_SEM_EVIDENCIA,
+        SCORE_MINIMO_RELEVANCIA,
+        obter_modelo_padrao,
+        responder_rag,
+    )
+except ImportError:
+    MENSAGEM_SEM_EVIDENCIA = (
+        "Não encontrei essa informação nos documentos oficiais disponíveis na base."
+    )
+    SCORE_MINIMO_RELEVANCIA = 0.05
+    obter_modelo_padrao = None
     responder_rag = None
+
+try:
+    from query_router import RoteadorConsultas
+    from query_router.roteador import ROTA_ESTRUTURADA
+except ImportError:
+    RoteadorConsultas = None
+    ROTA_ESTRUTURADA = "estruturada"
+
+try:
+    from preprocessing.pipeline import carregar_chunks
+except ImportError:
+    carregar_chunks = None
 
 ModoSelecionado = Literal["auto", "com_rag", "sem_rag"]
 
 BASE_DIR = Path(__file__).resolve().parent
 WEB_DIR = BASE_DIR / "web"
+STRUCTURED_DIR = BASE_DIR / "data" / "structured"
+CHUNKS_PATH = BASE_DIR / "data" / "processed" / "chunks.json"
 FUSO_BRASILIA = timezone(timedelta(hours=-3))
+
+ROTAS_API_SEM_PREFIXO = {"/health", "/sugestoes", "/chat"}
+ARQUIVOS_ESTRUTURADOS = ("calendario.json", "horarios.json", "contatos.json")
+HEADERS_ROTA_ORIGINAL = (
+    "x-original-url",
+    "x-forwarded-uri",
+    "x-invoke-path",
+    "x-vercel-original-path",
+    "x-matched-path",
+)
+
+STOPWORDS_PT = {
+    "a", "o", "as", "os", "de", "da", "do", "das", "dos", "e", "em", "no", "na",
+    "nos", "nas", "um", "uma", "uns", "umas", "para", "pra", "por", "com", "que",
+    "qual", "quais", "quando", "como", "onde", "quem", "se", "ao", "aos", "ou",
+    "sao", "eh", "foi", "ser", "tem", "ter", "ha", "mais", "menos", "sobre",
+    "entre", "seu", "sua", "seus", "suas", "este", "esta", "esse", "essa", "isso",
+    "isto", "pelo", "pela", "pelos", "pelas", "num", "numa",
+}
 
 DIAS_SEMANA_PT = (
     "segunda-feira",
@@ -61,11 +114,11 @@ SUGESTOES_PERGUNTAS: list[dict[str, str]] = [
     },
     {
         "categoria": "Horários",
-        "pergunta": "Quais disciplinas acontecem sexta à noite?",
+        "pergunta": "Quais aulas o 1º período tem na segunda?",
     },
     {
         "categoria": "Contatos",
-        "pergunta": "Qual o contato institucional do professor Carlos Silva?",
+        "pergunta": "Qual o contato do gabinete do campus?",
     },
     {
         "categoria": "Pré-requisitos",
@@ -81,7 +134,7 @@ SUGESTOES_PERGUNTAS: list[dict[str, str]] = [
     },
 ]
 
-# Chunks simulados alinhados ao formato JSON especificado no projeto.
+# Chunks de fallback caso data/processed/chunks.json não esteja disponível.
 MOCK_CHUNKS: dict[str, list[ChunkDocumental]] = {
     "calculo_iii": [
         ChunkDocumental(
@@ -156,372 +209,330 @@ def _normalizar(texto: str) -> str:
     return " ".join(sem_acento.split())
 
 
+def _tokenizar(texto: str) -> list[str]:
+    texto_norm = _normalizar(texto)
+    return [
+        token
+        for token in re.findall(r"[a-z0-9]+", texto_norm)
+        if len(token) > 1 and token not in STOPWORDS_PT
+    ]
+
+
 def _formatar_data_pt(data_alvo: date) -> str:
     dia_semana = DIAS_SEMANA_PT[data_alvo.weekday()]
     return f"{data_alvo.strftime('%d/%m/%Y')} ({dia_semana})"
 
 
-def _simular_roteamento_estruturado(
-    pergunta_norm: str,
-) -> ResultadoConsultaEstruturada | None:
-    """Simula o módulo de Query Routing + consultas estruturadas (calendário/horários/contatos)."""
-    agora_bsb = datetime.now(FUSO_BRASILIA)
+def _agora_brasilia_naive() -> datetime:
+    """Retorna data/hora atual no fuso de Brasília (UTC-3) como datetime naive."""
+    return datetime.now(FUSO_BRASILIA).replace(tzinfo=None)
 
-    if any(termo in pergunta_norm for termo in ("amanha", "hoje", "vai ter aula", "ferias", "calendario")):
-        data_ref = agora_bsb.date() + timedelta(days=1 if "amanha" in pergunta_norm else 0)
-        if "ferias" in pergunta_norm:
-            return ResultadoConsultaEstruturada(
-                rota="calendario",
-                intencao="consulta_calendario",
-                data_resolvida=date(data_ref.year, 12, 22),
-                dados_encontrados=[
-                    {
-                        "data_inicio": f"{data_ref.year}-12-22",
-                        "evento": "Início do recesso/férias acadêmicas",
-                        "publico": "Discentes de graduação",
-                    }
-                ],
-                fontes=[
-                    FonteReferencia(
-                        documento="calendario_academico.json",
-                        pagina=None,
-                        categoria="calendario",
-                        atualizado_em="2026-02-10",
-                        trecho=(
-                            f"22/12/{data_ref.year}: Início das férias/recesso acadêmico após "
-                            "o encerramento do período letivo regular."
-                        ),
-                    )
-                ],
-            )
 
-        eh_fim_de_semana = data_ref.weekday() >= 5
-        status_letivo = (
-            "Não há aula regular (fim de semana)."
-            if eh_fim_de_semana
-            else "Dia letivo normal, sem feriados, recessos ou comunicados de suspensão."
-        )
-        return ResultadoConsultaEstruturada(
-            rota="misto",
-            intencao="verificar_aula_data_relativa",
-            data_resolvida=data_ref,
-            dados_encontrados=[
-                {
-                    "data": data_ref.isoformat(),
-                    "dia_semana": DIAS_SEMANA_PT[data_ref.weekday()],
-                    "dia_letivo": not eh_fim_de_semana,
-                    "comunicados_suspensao": [],
-                }
-            ],
-            pedido_esclarecimento=(
-                "Se quiser confirmar as disciplinas exatas da sua turma, informe o código "
-                "da turma (ex.: BCC-2024.1)."
-                if not eh_fim_de_semana
-                else None
-            ),
-            fontes=[
-                FonteReferencia(
-                    documento="calendario_academico.json",
-                    pagina=None,
-                    categoria="calendario",
-                    atualizado_em="2026-02-10",
-                    trecho=f"{_formatar_data_pt(data_ref)}: {status_letivo}",
-                ),
-                FonteReferencia(
-                    documento="comunicados_oficiais.pdf",
-                    pagina=1,
-                    chunk_id="com_003",
-                    categoria="comunicado",
-                    atualizado_em=agora_bsb.date().isoformat(),
-                    trecho="Nenhum comunicado de suspensão de aulas vigente para esta data.",
-                ),
-            ],
-        )
+# =============================================================================
+# NORMALIZAÇÃO DE ROTAS HTTP (LOCAL + VERCEL PYTHON SERVERLESS)
+# =============================================================================
 
-    if "atendimento" not in pergunta_norm and any(
-        termo in pergunta_norm
-        for termo in (
-            "sexta",
-            "horario de aula",
-            "horarios de aula",
-            "horarios das aulas",
-            "grade",
-            "noite",
-            "disciplinas acontecem",
-            "quais aulas",
-        )
-    ):
-        return ResultadoConsultaEstruturada(
-            rota="horarios",
-            intencao="consultar_horarios",
-            turno_resolvido="noturno" if "noite" in pergunta_norm else None,
-            dados_encontrados=[
-                {
-                    "disciplina": "Banco de Dados I",
-                    "turma": "BCC-4P",
-                    "professor": "Prof. Carlos Silva",
-                    "dia": "sexta-feira",
-                    "horario": "18:30–20:10",
-                    "sala": "Lab. Informática 03",
-                },
-                {
-                    "disciplina": "Engenharia de Software",
-                    "turma": "BCC-4P",
-                    "professor": "Profa. Mariana Costa",
-                    "dia": "sexta-feira",
-                    "horario": "20:20–22:00",
-                    "sala": "Sala B-12",
-                },
-            ],
-            fontes=[
-                FonteReferencia(
-                    documento="horarios_aulas.csv",
-                    pagina=None,
-                    categoria="horarios",
-                    atualizado_em="2026-03-01",
-                    trecho=(
-                        "Sexta-feira (Noturno) — 18:30–20:10: Banco de Dados I (BCC-4P, Lab. 03); "
-                        "20:20–22:00: Engenharia de Software (BCC-4P, Sala B-12)."
-                    ),
-                )
-            ],
-        )
 
-    if any(termo in pergunta_norm for termo in ("contato", "email", "e-mail", "telefone", "ramal", "professor")):
-        return ResultadoConsultaEstruturada(
-            rota="contatos",
-            intencao="consultar_contato_docente",
-            dados_encontrados=[
-                {
-                    "nome": "Prof. Carlos Silva",
-                    "cargo": "Docente EBTT / Coordenador de Laboratório",
-                    "setor": "Departamento de Computação (DCOMP)",
-                    "email": "carlos.silva@ifma.edu.br",
-                    "ramal": "(98) 3215-0000 — Ramal 412",
-                }
-            ],
-            fontes=[
-                FonteReferencia(
-                    documento="contatos_institucionais.json",
-                    pagina=None,
-                    categoria="contatos",
-                    atualizado_em="2026-02-20",
-                    trecho=(
-                        "Prof. Carlos Silva | DCOMP | E-mail institucional: "
-                        "carlos.silva@ifma.edu.br | Ramal público: 412."
-                    ),
-                )
-            ],
-        )
+def _extrair_caminho_headers(headers: Any) -> str | None:
+    """Inspeciona headers de proxy da Vercel quando self.path chega como /api/index.py."""
+    if headers is None:
+        return None
+
+    for nome in HEADERS_ROTA_ORIGINAL:
+        valor = headers.get(nome)
+        if not valor:
+            continue
+        candidato = urlsplit(str(valor).strip()).path
+        if candidato and candidato not in ("/api/index.py", "/api/index"):
+            return candidato
+
+    route_matches = headers.get("x-now-route-matches")
+    if route_matches:
+        pares = dict(parse_qsl(str(route_matches), keep_blank_values=True))
+        subrota = (pares.get("1") or pares.get("rota") or "").strip("/")
+        if subrota and subrota not in ("index.py", "index"):
+            if subrota.startswith("api/"):
+                subrota = subrota.removeprefix("api/")
+            return f"/api/{subrota}"
 
     return None
 
 
-def responder_mock(
-    pergunta: str,
-    modo: ModoSelecionado = "auto",
-    *,
-    simular_atraso: bool = True,
-) -> RespostaAssistente:
-    """Simula a resposta unificada do Chatbot Acadêmico usando os contratos de ``contracts.py``.
+def normalizar_caminho_http(path: str, headers: Any = None) -> str:
+    """Normaliza rotas recebidas localmente ou via rewrites da Vercel.
 
-    Cobre os modos ``com_rag``, ``sem_rag`` e ``estruturado`` (quando ``modo == 'auto'``),
-    incluindo fontes com documento/página/trecho, métricas simuladas e cenário sem evidência.
+    Cobre:
+      - query param ``__rota`` enviado por ``vercel.json`` (``/api/index.py?__rota=$1``);
+      - encaminhamento direto para ``/api/index.py`` ou ``/api/index`` com headers da Vercel;
+      - ausência do prefixo ``/api`` (``/health``, ``/sugestoes``, ``/chat``);
+      - duplicação do prefixo (``/api/api/...``) e barra final (``/api/health/``).
     """
-    inicio = time.perf_counter()
-    pergunta_limpa = pergunta.strip()
-    pergunta_norm = _normalizar(pergunta_limpa)
+    partes = urlsplit(path or "/")
+    caminho = partes.path or "/"
+    query_pares = parse_qsl(partes.query, keep_blank_values=True)
 
-    if pergunta_norm in {"/erro", "simular erro"}:
-        raise RuntimeError(
-            "Falha simulada na comunicação com o serviço de inferência. Tente novamente."
-        )
-
-    estruturado = _simular_roteamento_estruturado(pergunta_norm)
-
-    # 1) Consultas objetivas roteadas para dados estruturados (no modo automático)
-    if estruturado is not None and modo == "auto":
-        if simular_atraso:
-            time.sleep(0.25)
-
-        if estruturado.rota == "misto" and estruturado.data_resolvida is not None:
-            registro = estruturado.dados_encontrados[0]
-            data_txt = _formatar_data_pt(estruturado.data_resolvida)
-            if registro["dia_letivo"]:
-                texto = (
-                    f"Sim. De acordo com o calendário acadêmico (horário de Brasília), "
-                    f"{data_txt} é dia letivo normal e não há comunicados de suspensão de aulas."
-                )
-                if estruturado.pedido_esclarecimento:
-                    texto += f"\n\nEsclarecimento: {estruturado.pedido_esclarecimento}"
-            else:
-                texto = (
-                    f"Não há aula regular em {data_txt}, pois corresponde a fim de semana "
-                    f"no calendário acadêmico."
-                )
-        elif estruturado.rota == "calendario":
-            registro = estruturado.dados_encontrados[0]
-            texto = (
-                f"Segundo o calendário acadêmico, o {registro['evento'].lower()} começa em "
-                f"{_formatar_data_pt(estruturado.data_resolvida)}."
-                if estruturado.data_resolvida
-                else "Consulte o calendário acadêmico vigente."
-            )
-        elif estruturado.rota == "horarios":
-            linhas = [
-                f"• {item['horario']} — {item['disciplina']} ({item['turma']}, {item['professor']}, {item['sala']})"
-                for item in estruturado.dados_encontrados
-            ]
-            texto = (
-                "Aulas cadastradas para sexta-feira à noite:\n"
-                + "\n".join(linhas)
-                + "\n\nSe você pertence a outra turma, informe o código da turma para filtrar."
-            )
+    rota_rewrite: str | None = None
+    query_filtrada: list[tuple[str, str]] = []
+    for chave, valor in query_pares:
+        if chave == "__rota" and rota_rewrite is None:
+            rota_rewrite = valor
         else:
-            contato = estruturado.dados_encontrados[0]
-            texto = (
-                f"Contato institucional público de {contato['nome']}:\n"
-                f"• Setor: {contato['setor']}\n"
-                f"• E-mail: {contato['email']}\n"
-                f"• Telefone/Ramal: {contato['ramal']}"
-            )
+            query_filtrada.append((chave, valor))
 
-        latencia_ms = round((time.perf_counter() - inicio) * 1000, 1)
-        return RespostaAssistente(
-            resposta=texto,
-            modo="estruturado",
-            fontes=estruturado.fontes,
-            tokens_entrada=85,
-            tokens_saida=62,
-            latencia_ms=max(latencia_ms, 42.0),
-            sem_evidencia=False,
-        )
+    if rota_rewrite is not None:
+        sub = rota_rewrite.strip("/")
+        if sub and sub not in ("index.py", "index"):
+            while sub.startswith("api/"):
+                sub = sub.removeprefix("api/")
+            caminho = f"/api/{sub}" if sub else "/api"
+    elif caminho.rstrip("/") in ("/api/index.py", "/api/index"):
+        caminho_header = _extrair_caminho_headers(headers)
+        if caminho_header:
+            caminho = caminho_header
 
-    # 2) Consultas documentais (pré-requisitos, ementas, regulamentos) ou estruturadas forçadas em RAG/sem RAG
-    chunks_selecionados: list[ChunkDocumental] = []
-    resposta_base = ""
+    if len(caminho) > 1:
+        caminho = caminho.rstrip("/")
 
-    if any(termo in pergunta_norm for termo in ("calculo", "pre-requisito", "prerequisito")):
-        chunks_selecionados = MOCK_CHUNKS["calculo_iii"]
-        resposta_base = (
-            "De acordo com o PPC do curso, os pré-requisitos obrigatórios de Cálculo "
-            "Diferencial e Integral III (COMP018) são:\n"
-            "• Cálculo Diferencial e Integral II (COMP012)\n"
-            "• Geometria Analítica e Álgebra Linear (COMP007)\n\n"
-            "A matrícula exige aprovação prévia nesses componentes, salvo dispensa do colegiado."
-        )
-    elif any(termo in pergunta_norm for termo in ("banco de dados", "ementa", "conteudos")):
-        chunks_selecionados = MOCK_CHUNKS["banco_de_dados"]
-        resposta_base = (
-            "A ementa de Banco de Dados I (COMP025) aborda:\n"
-            "• Conceitos fundamentais de SGBD;\n"
-            "• Modelagem conceitual (MER e EER) e mapeamento relacional;\n"
-            "• Normalização (1FN, 2FN, 3FN e BCNF) e álgebra relacional;\n"
-            "• Linguagem SQL (DDL, DML e consultas avançadas) e introdução a transações."
-        )
-    elif "estagio" in pergunta_norm:
-        chunks_selecionados = MOCK_CHUNKS["estagio"]
-        resposta_base = (
-            "O estágio curricular supervisionado obrigatório exige carga horária mínima "
-            "de 160 horas e pode ser iniciado a partir do 6º período, mediante plano de "
-            "atividades aprovado pelo orientador e pela coordenação de estágios."
-        )
-    elif estruturado is not None:
-        # Usuário forçou explicitamente 'com_rag' ou 'sem_rag' para uma pergunta estruturada.
-        resposta_base = (
-            "Consulta processada diretamente via contexto textual (modo forçado pelo seletor):\n"
-            + "\n".join(
-                f"• {fonte.trecho}" for fonte in estruturado.fontes if fonte.trecho
-            )
-        )
-        modo_efetivo: ModoResposta = "sem_rag" if modo == "sem_rag" else "com_rag"
-        if simular_atraso:
-            time.sleep(0.55 if modo_efetivo == "sem_rag" else 0.3)
-        latencia_ms = round((time.perf_counter() - inicio) * 1000, 1)
-        return RespostaAssistente(
-            resposta=resposta_base,
-            modo=modo_efetivo,
-            fontes=estruturado.fontes,
-            tokens_entrada=5120 if modo_efetivo == "sem_rag" else 410,
-            tokens_saida=78,
-            latencia_ms=max(latencia_ms, 1480.0 if modo_efetivo == "sem_rag" else 520.0),
-            sem_evidencia=False,
-        )
+    for prefixo in ("/api/index.py/", "/api/index/"):
+        if caminho.startswith(prefixo):
+            caminho = "/api/" + caminho.removeprefix(prefixo)
 
-    # 3) Cenário sem evidência documental (ex.: bolsas internacionais ou assunto fora do escopo)
-    if not chunks_selecionados:
-        modo_efetivo = "sem_rag" if modo == "sem_rag" else "com_rag"
-        if simular_atraso:
-            time.sleep(0.45 if modo_efetivo == "sem_rag" else 0.3)
-        latencia_ms = round((time.perf_counter() - inicio) * 1000, 1)
-        return RespostaAssistente(
-            resposta=(
-                "Não encontrei evidências suficientes nos documentos institucionais indexados "
-                "(PPC, ementas, calendário acadêmico, horários e contatos públicos) para responder "
-                "com segurança a essa pergunta.\n\n"
-                "Recomendo verificar diretamente nos canais oficiais do campus ou junto à coordenação do curso."
-            ),
-            modo=modo_efetivo,
-            fontes=[],
-            tokens_entrada=6420 if modo_efetivo == "sem_rag" else 390,
-            tokens_saida=54,
-            latencia_ms=max(latencia_ms, 1620.0 if modo_efetivo == "sem_rag" else 480.0),
-            sem_evidencia=True,
+    while caminho.startswith("/api/api/"):
+        caminho = "/api/" + caminho.removeprefix("/api/api/")
+
+    if caminho in ROTAS_API_SEM_PREFIXO:
+        caminho = f"/api{caminho}"
+
+    nova_query = urlencode(query_filtrada, doseq=True)
+    return urlunsplit((partes.scheme, partes.netloc, caminho, nova_query, partes.fragment))
+
+
+# =============================================================================
+# MÓDULO REAL 1: ROTEADOR ESTRUTURADO (query_router + data/structured/)
+# =============================================================================
+
+_ROTEADOR_CACHE: Any = None
+_ROTEADOR_INICIALIZADO = False
+_ROTEADOR_ERRO: str | None = None
+
+
+def _obter_roteador_estruturado() -> Any | None:
+    """Carrega e mantém em cache o ``RoteadorConsultas`` com os JSONs oficiais."""
+    global _ROTEADOR_CACHE, _ROTEADOR_INICIALIZADO, _ROTEADOR_ERRO
+    if _ROTEADOR_INICIALIZADO:
+        return _ROTEADOR_CACHE
+
+    _ROTEADOR_INICIALIZADO = True
+    if RoteadorConsultas is None:
+        _ROTEADOR_ERRO = "módulo query_router indisponível"
+        return None
+
+    ausentes = [
+        nome for nome in ARQUIVOS_ESTRUTURADOS if not (STRUCTURED_DIR / nome).is_file()
+    ]
+    if ausentes:
+        _ROTEADOR_ERRO = f"arquivos estruturados ausentes: {', '.join(ausentes)}"
+        return None
+
+    try:
+        _ROTEADOR_CACHE = RoteadorConsultas(pasta_dados=STRUCTURED_DIR)
+        _ROTEADOR_ERRO = None
+    except Exception as erro:
+        _ROTEADOR_CACHE = None
+        _ROTEADOR_ERRO = str(erro)
+
+    return _ROTEADOR_CACHE
+
+
+def _parece_sem_evidencia_estruturada(
+    texto: str,
+    contrato: ResultadoConsultaEstruturada,
+) -> bool:
+    if contrato.precisa_esclarecimento:
+        return False
+    if contrato.dados_encontrados:
+        return False
+
+    texto_norm = _normalizar(texto)
+    sinais_ausencia = (
+        "nao encontrei",
+        "a base oficial nao tem",
+        "nao constam na base",
+        "nao consta na base",
+        "nao tem grade",
+        "so cobre",
+    )
+    return any(sinal in texto_norm for sinal in sinais_ausencia) or not contrato.fontes
+
+
+def _resumir_trecho_estruturado(texto: str, contrato: ResultadoConsultaEstruturada) -> str:
+    linhas = [linha.strip() for linha in texto.splitlines() if linha.strip()]
+    resumo = " ".join(linhas[:2]) if linhas else "Consulta em base estruturada oficial."
+    if len(resumo) > 220:
+        resumo = resumo[:217].rstrip() + "..."
+    if contrato.data_resolvida is not None:
+        return f"[{_formatar_data_pt(contrato.data_resolvida)}] {resumo}"
+    return resumo
+
+
+def _responder_estruturado_real(pergunta: str) -> RespostaAssistente | None:
+    """Executa o roteador estruturado real e converte para ``RespostaAssistente``."""
+    roteador = _obter_roteador_estruturado()
+    if roteador is None:
+        return None
+
+    inicio = time.perf_counter()
+    resposta_roteada = roteador.responder(pergunta, agora=_agora_brasilia_naive())
+    if resposta_roteada.rota != ROTA_ESTRUTURADA:
+        return None
+
+    contrato: ResultadoConsultaEstruturada = resposta_roteada.para_contrato()
+    texto_final = (resposta_roteada.resposta or "").strip() or MENSAGEM_SEM_EVIDENCIA
+    trecho_padrao = _resumir_trecho_estruturado(texto_final, contrato)
+
+    fontes = [
+        FonteReferencia(
+            documento=f.documento,
+            pagina=f.pagina,
+            chunk_id=f.chunk_id,
+            categoria=f.categoria,
+            atualizado_em=f.atualizado_em,
+            score=f.score,
+            trecho=f.trecho or trecho_padrao,
         )
+        for f in contrato.fontes
+    ]
 
-    # 4) Resposta documental diferenciando métricas entre Com RAG e Sem RAG
-    modo_efetivo = "sem_rag" if modo == "sem_rag" else "com_rag"
-    if simular_atraso:
-        time.sleep(0.6 if modo_efetivo == "sem_rag" else 0.35)
+    sem_evidencia = _parece_sem_evidencia_estruturada(texto_final, contrato)
+    latencia_ms = round((time.perf_counter() - inicio) * 1000.0, 2)
 
-    if modo_efetivo == "sem_rag":
-        fontes = [
-            FonteReferencia(
-                documento=chunks_selecionados[0].documento,
-                pagina=None,
-                categoria=chunks_selecionados[0].categoria,
-                trecho=(
-                    "Documento enviado integralmente na janela de contexto (cenário Sem RAG), "
-                    "sem filtragem prévia de trechos por TF-IDF."
-                ),
-            )
-        ]
-        tokens_entrada = 7480
-        tokens_saida = 112
-        latencia_base = 1890.0
-    else:
-        scores = (0.89, 0.74, 0.68)
-        fontes = [
-            FonteReferencia.de_chunk(chunk, score=scores[idx % len(scores)])
-            for idx, chunk in enumerate(chunks_selecionados)
-        ]
-        tokens_entrada = 540
-        tokens_saida = 98
-        latencia_base = 610.0
-
-    latencia_ms = round((time.perf_counter() - inicio) * 1000, 1)
     return RespostaAssistente(
-        resposta=resposta_base,
-        modo=modo_efetivo,
+        resposta=texto_final,
+        modo="estruturado",
         fontes=fontes,
-        tokens_entrada=tokens_entrada,
-        tokens_saida=tokens_saida,
-        latencia_ms=max(latencia_ms, latencia_base),
-        sem_evidencia=False,
+        tokens_entrada=0,
+        tokens_saida=0,
+        latencia_ms=latencia_ms,
+        sem_evidencia=sem_evidencia,
     )
 
 
-def _rag_llm_disponivel() -> bool:
-    """Verifica se a camada real de LLM/RAG está instalada e com GEMINI_API_KEY configurada."""
-    if responder_rag is None:
-        return False
-    if load_dotenv is not None:
-        load_dotenv()
-    return bool(os.getenv("GEMINI_API_KEY"))
+# =============================================================================
+# MÓDULO REAL 2: BASE DE CHUNKS + RECUPERAÇÃO TF-IDF (data/processed/chunks.json)
+# =============================================================================
 
 
-def _recuperar_chunks_provisorio(pergunta: str) -> list[ChunkRecuperado]:
-    """Recuperação simples sobre MOCK_CHUNKS enquanto a branch de retrieval real não entra."""
+class IndiceTFIDF:
+    """Índice leve TF-IDF + similaridade de cosseno usando apenas stdlib."""
+
+    def __init__(self, chunks: list[ChunkDocumental]) -> None:
+        self.chunks = chunks
+        self._idf: dict[str, float] = {}
+        self._invertido: dict[str, list[tuple[int, float]]] = defaultdict(list)
+        self._indexar()
+
+    def _indexar(self) -> None:
+        total_docs = len(self.chunks)
+        if total_docs == 0:
+            return
+
+        df: Counter[str] = Counter()
+        contagens_por_doc: list[Counter[str]] = []
+
+        for chunk in self.chunks:
+            tokens = _tokenizar(f"{chunk.documento} {chunk.categoria} {chunk.texto}")
+            contagem = Counter(tokens)
+            contagens_por_doc.append(contagem)
+            for termo in contagem:
+                df[termo] += 1
+
+        self._idf = {
+            termo: math.log((total_docs + 1) / (freq + 1)) + 1.0
+            for termo, freq in df.items()
+        }
+
+        for idx, contagem in enumerate(contagens_por_doc):
+            if not contagem:
+                continue
+            pesos = {
+                termo: (1.0 + math.log(freq)) * self._idf[termo]
+                for termo, freq in contagem.items()
+            }
+            norma = math.sqrt(sum(peso * peso for peso in pesos.values())) or 1.0
+            for termo, peso in pesos.items():
+                self._invertido[termo].append((idx, peso / norma))
+
+    def buscar(self, pergunta: str, top_k: int = 5) -> list[ChunkRecuperado]:
+        if not self.chunks:
+            return []
+
+        contagem_q = Counter(_tokenizar(pergunta))
+        if not contagem_q:
+            return []
+
+        pesos_q = {
+            termo: (1.0 + math.log(freq)) * self._idf[termo]
+            for termo, freq in contagem_q.items()
+            if termo in self._idf
+        }
+        if not pesos_q:
+            return []
+
+        norma_q = math.sqrt(sum(peso * peso for peso in pesos_q.values())) or 1.0
+        scores: dict[int, float] = defaultdict(float)
+
+        for termo, peso in pesos_q.items():
+            peso_norm = peso / norma_q
+            for doc_idx, peso_doc in self._invertido[termo]:
+                scores[doc_idx] += peso_norm * peso_doc
+
+        ordenados = sorted(scores.items(), key=lambda par: par[1], reverse=True)[:top_k]
+        return [
+            ChunkRecuperado(chunk=self.chunks[doc_idx], score=round(score, 4))
+            for doc_idx, score in ordenados
+            if score > 0.0
+        ]
+
+
+_INDICE_CHUNKS_CACHE: IndiceTFIDF | None = None
+_INDICE_INICIALIZADO = False
+_INDICE_ERRO: str | None = None
+
+
+def _carregar_chunks_arquivo(caminho: Path) -> list[ChunkDocumental]:
+    if carregar_chunks is not None:
+        return carregar_chunks(caminho)
+    dados = json.loads(caminho.read_text(encoding="utf-8"))
+    return [ChunkDocumental.from_dict(item) for item in dados]
+
+
+def _obter_indice_chunks() -> IndiceTFIDF | None:
+    """Carrega e indexa ``data/processed/chunks.json`` uma única vez por processo."""
+    global _INDICE_CHUNKS_CACHE, _INDICE_INICIALIZADO, _INDICE_ERRO
+    if _INDICE_INICIALIZADO:
+        return _INDICE_CHUNKS_CACHE
+
+    _INDICE_INICIALIZADO = True
+    if not CHUNKS_PATH.is_file():
+        _INDICE_ERRO = f"arquivo não encontrado: {CHUNKS_PATH.name}"
+        return None
+
+    try:
+        chunks = _carregar_chunks_arquivo(CHUNKS_PATH)
+        if not chunks:
+            _INDICE_ERRO = "base de chunks vazia"
+            return None
+        _INDICE_CHUNKS_CACHE = IndiceTFIDF(chunks)
+        _INDICE_ERRO = None
+    except Exception as erro:
+        _INDICE_CHUNKS_CACHE = None
+        _INDICE_ERRO = str(erro)
+
+    return _INDICE_CHUNKS_CACHE
+
+
+def _recuperar_chunks_fallback(pergunta: str) -> list[ChunkRecuperado]:
+    """Fallback mínimo sobre MOCK_CHUNKS usado apenas se chunks.json não existir."""
     pergunta_norm = _normalizar(pergunta)
     if any(termo in pergunta_norm for termo in ("calculo", "pre-requisito", "prerequisito")):
         selecionados = MOCK_CHUNKS["calculo_iii"]
@@ -539,26 +550,234 @@ def _recuperar_chunks_provisorio(pergunta: str) -> list[ChunkRecuperado]:
     ]
 
 
+def recuperar_chunks(pergunta: str, top_k: int = 5) -> list[ChunkRecuperado]:
+    """Recupera trechos via TF-IDF na base real ou fallback se a base faltar."""
+    indice = _obter_indice_chunks()
+    if indice is not None:
+        return indice.buscar(pergunta, top_k=top_k)
+    return _recuperar_chunks_fallback(pergunta)
+
+
+# =============================================================================
+# MÓDULO REAL 3: LLM/RAG + FALLBACK SEGURO
+# =============================================================================
+
+
+def _rag_llm_disponivel() -> bool:
+    """Verifica se ``rag_integration.responder_rag`` está disponível com GEMINI_API_KEY."""
+    if responder_rag is None:
+        return False
+    if load_dotenv is not None:
+        load_dotenv()
+    return bool(os.getenv("GEMINI_API_KEY"))
+
+
+def responder_mock(
+    pergunta: str,
+    modo: ModoSelecionado = "auto",
+    *,
+    simular_atraso: bool = False,
+) -> RespostaAssistente:
+    """Fallback seguro quando a base real ou a LLM ainda não estão configuradas."""
+    inicio = time.perf_counter()
+    pergunta_norm = _normalizar(pergunta.strip())
+
+    if pergunta_norm in {"/erro", "simular erro"}:
+        raise RuntimeError(
+            "Falha simulada na comunicação com o serviço de inferência. Tente novamente."
+        )
+
+    modo_efetivo: ModoResposta = "sem_rag" if modo == "sem_rag" else "com_rag"
+    if simular_atraso:
+        time.sleep(0.2)
+
+    chunks = _recuperar_chunks_fallback(pergunta) if modo_efetivo == "com_rag" else []
+    latencia_ms = round((time.perf_counter() - inicio) * 1000.0, 2)
+
+    if modo_efetivo == "com_rag" and not chunks:
+        return RespostaAssistente(
+            resposta=MENSAGEM_SEM_EVIDENCIA,
+            modo="com_rag",
+            fontes=[],
+            tokens_entrada=0,
+            tokens_saida=0,
+            latencia_ms=latencia_ms,
+            sem_evidencia=True,
+        )
+
+    fontes = [FonteReferencia.de_chunk(item.chunk, score=item.score) for item in chunks]
+    if chunks:
+        trechos_txt = "\n\n".join(
+            f"• {item.chunk.documento} (p. {item.chunk.pagina}): {item.chunk.texto}"
+            for item in chunks[:2]
+        )
+        resposta = (
+            "Modo fallback ativo (GEMINI_API_KEY não configurada). Trechos recuperados:\n\n"
+            f"{trechos_txt}"
+        )
+    else:
+        resposta = (
+            "Modo Sem RAG em fallback: configure a variável de ambiente GEMINI_API_KEY "
+            "para habilitar respostas generativas do modelo."
+        )
+
+    return RespostaAssistente(
+        resposta=resposta,
+        modo=modo_efetivo,
+        fontes=fontes,
+        tokens_entrada=0,
+        tokens_saida=0,
+        latencia_ms=latencia_ms,
+        sem_evidencia=not bool(chunks) and modo_efetivo == "com_rag",
+    )
+
+
+def _responder_extrativo_sem_llm(
+    chunks: list[ChunkRecuperado],
+    inicio: float,
+) -> RespostaAssistente:
+    """Resposta honesta baseada nos chunks reais quando falta apenas GEMINI_API_KEY."""
+    relevantes = [c for c in chunks if c.score >= SCORE_MINIMO_RELEVANCIA]
+    latencia_ms = round((time.perf_counter() - inicio) * 1000.0, 2)
+
+    if not relevantes:
+        return RespostaAssistente(
+            resposta=MENSAGEM_SEM_EVIDENCIA,
+            modo="com_rag",
+            fontes=[],
+            tokens_entrada=0,
+            tokens_saida=0,
+            latencia_ms=latencia_ms,
+            sem_evidencia=True,
+        )
+
+    resumo_blocos = []
+    for item in relevantes[:3]:
+        pagina = f"p. {item.chunk.pagina}" if item.chunk.pagina is not None else "p. n/d"
+        trecho = " ".join(item.chunk.texto.split())
+        if len(trecho) > 260:
+            trecho = trecho[:257].rstrip() + "..."
+        resumo_blocos.append(f"• [{item.chunk.documento}, {pagina}] {trecho}")
+
+    texto = (
+        "Trechos mais relevantes encontrados na base oficial (síntese generativa "
+        "indisponível porque GEMINI_API_KEY não está configurada):\n\n"
+        + "\n\n".join(resumo_blocos)
+    )
+    fontes = [
+        FonteReferencia.de_chunk(item.chunk, score=round(item.score, 4))
+        for item in relevantes[:5]
+    ]
+    return RespostaAssistente(
+        resposta=texto,
+        modo="com_rag",
+        fontes=fontes,
+        tokens_entrada=0,
+        tokens_saida=0,
+        latencia_ms=latencia_ms,
+        sem_evidencia=False,
+    )
+
+
 def responder_pergunta(
     pergunta: str,
     modo: ModoSelecionado = "auto",
 ) -> RespostaAssistente:
     """Ponto único de entrada chamado pela rota ``POST /api/chat``.
 
-    Quando ``GEMINI_API_KEY`` está configurada, utiliza a integração real em
-    ``rag_integration.responder_rag``. Caso contrário, mantém o fallback
-    para ``responder_mock``.
+    Fluxo integrado:
+      1. Em ``modo == 'auto'``, consulta o roteador estruturado real
+         (``query_router.RoteadorConsultas`` com horário de Brasília).
+      2. Se a pergunta for documental (ou se o usuário selecionar ``com_rag`` /
+         ``sem_rag``), recupera chunks reais via TF-IDF em ``data/processed/chunks.json``
+         e chama ``rag_integration.responder_rag`` quando ``GEMINI_API_KEY`` está ativa.
+      3. Mantém fallback seguro caso algum artefato ou a chave de API esteja ausente.
     """
+    pergunta_limpa = pergunta.strip()
+    if _normalizar(pergunta_limpa) in {"/erro", "simular erro"}:
+        raise RuntimeError(
+            "Falha simulada na comunicação com o serviço de inferência. Tente novamente."
+        )
+
+    # 1) Roteamento estruturado real no modo automático (0 tokens, sem chamar LLM)
+    if modo == "auto":
+        resposta_estruturada = _responder_estruturado_real(pergunta_limpa)
+        if resposta_estruturada is not None:
+            return resposta_estruturada
+
+    # 2) Fluxo documental (Com RAG ou Sem RAG)
+    inicio = time.perf_counter()
+    modo_efetivo: ModoResposta = "sem_rag" if modo == "sem_rag" else "com_rag"
+    chunks = recuperar_chunks(pergunta_limpa, top_k=5) if modo_efetivo == "com_rag" else []
+
     if _rag_llm_disponivel() and responder_rag is not None:
-        modo_efetivo: ModoResposta = "sem_rag" if modo == "sem_rag" else "com_rag"
-        chunks = _recuperar_chunks_provisorio(pergunta) if modo_efetivo == "com_rag" else []
         return responder_rag(
-            pergunta=pergunta,
+            pergunta=pergunta_limpa,
             chunks_recuperados=chunks,
             modo=modo_efetivo,
         )
 
-    return responder_mock(pergunta=pergunta, modo=modo)
+    # 3) Fallback seguro quando GEMINI_API_KEY não está configurada
+    if modo_efetivo == "com_rag" and _obter_indice_chunks() is not None:
+        return _responder_extrativo_sem_llm(chunks, inicio)
+
+    return responder_mock(pergunta=pergunta_limpa, modo=modo)
+
+
+def obter_diagnostico_saude() -> dict[str, Any]:
+    """Retorna diagnósticos seguros dos módulos carregados (sem expor segredos)."""
+    roteador = _obter_roteador_estruturado()
+    indice = _obter_indice_chunks()
+    llm_ativo = _rag_llm_disponivel()
+
+    arquivos_presentes = [
+        nome for nome in ARQUIVOS_ESTRUTURADOS if (STRUCTURED_DIR / nome).is_file()
+    ]
+    roteador_ativo = roteador is not None
+    chunks_ativo = indice is not None
+    total_chunks = len(indice.chunks) if indice is not None else sum(len(v) for v in MOCK_CHUNKS.values())
+
+    if roteador_ativo and chunks_ativo and llm_ativo:
+        backend = "producao"
+        modo_operacao = "real"
+    elif roteador_ativo or chunks_ativo or llm_ativo:
+        backend = "parcial"
+        modo_operacao = "parcial"
+    else:
+        backend = "fallback"
+        modo_operacao = "fallback"
+
+    modelo_llm = obter_modelo_padrao() if obter_modelo_padrao is not None else None
+
+    return {
+        "status": "ok",
+        "backend": backend,
+        "modo_operacao": modo_operacao,
+        "modulos": {
+            "roteador_estruturado": {
+                "ativo": roteador_ativo,
+                "fonte": "data/structured" if roteador_ativo else "fallback",
+                "arquivos_carregados": arquivos_presentes,
+            },
+            "base_chunks": {
+                "ativo": chunks_ativo,
+                "fonte": "data/processed/chunks.json" if chunks_ativo else "fallback_mock",
+                "total_chunks": total_chunks,
+                "recuperador": "tfidf_cosseno_stdlib" if chunks_ativo else "mock",
+            },
+            "llm_rag": {
+                "ativo": llm_ativo,
+                "modulo_importado": responder_rag is not None,
+                "api_key_configurada": llm_ativo,
+                "modelo": modelo_llm,
+            },
+        },
+    }
+
+
+# =============================================================================
+# SERVIDOR HTTP (LOCAL E BASE PARA VERCEL SERVERLESS)
+# =============================================================================
 
 
 class ChatbotHTTPHandler(BaseHTTPRequestHandler):
@@ -588,10 +807,16 @@ class ChatbotHTTPHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(conteudo)
 
-    def do_GET(self) -> None:
-        rota = urlparse(self.path).path
+    def _rota_normalizada(self) -> str:
+        caminho_completo = normalizar_caminho_http(
+            self.path, getattr(self, "headers", None)
+        )
+        return urlsplit(caminho_completo).path
 
-        if rota in ("/", "/index.html"):
+    def do_GET(self) -> None:
+        rota = self._rota_normalizada()
+
+        if rota in ("/", "/index.html", "/web/index.html"):
             self._enviar_arquivo(WEB_DIR / "index.html", "text/html; charset=utf-8")
             return
 
@@ -600,12 +825,12 @@ class ChatbotHTTPHandler(BaseHTTPRequestHandler):
             return
 
         if rota == "/api/health":
-            backend = "rag_llm" if _rag_llm_disponivel() else "mock"
-            self._enviar_json(HTTPStatus.OK, {"status": "ok", "backend": backend})
+            self._enviar_json(HTTPStatus.OK, obter_diagnostico_saude())
             return
 
-        if rota.startswith("/static/"):
-            nome_arquivo = rota.removeprefix("/static/")
+        if rota.startswith("/static/") or rota.startswith("/web/"):
+            prefixo = "/static/" if rota.startswith("/static/") else "/web/"
+            nome_arquivo = rota.removeprefix(prefixo)
             alvo = (WEB_DIR / nome_arquivo).resolve()
             if WEB_DIR.resolve() not in alvo.parents:
                 self._enviar_json(HTTPStatus.FORBIDDEN, {"erro": "Acesso negado."})
@@ -615,6 +840,7 @@ class ChatbotHTTPHandler(BaseHTTPRequestHandler):
                 ".css": "text/css; charset=utf-8",
                 ".js": "application/javascript; charset=utf-8",
                 ".svg": "image/svg+xml",
+                ".html": "text/html; charset=utf-8",
             }
             content_type = tipos.get(alvo.suffix.lower())
             if not content_type:
@@ -627,7 +853,7 @@ class ChatbotHTTPHandler(BaseHTTPRequestHandler):
         self._enviar_json(HTTPStatus.NOT_FOUND, {"erro": "Rota não encontrada."})
 
     def do_POST(self) -> None:
-        rota = urlparse(self.path).path
+        rota = self._rota_normalizada()
         if rota != "/api/chat":
             self._enviar_json(HTTPStatus.NOT_FOUND, {"erro": "Rota não encontrada."})
             return
@@ -635,29 +861,41 @@ class ChatbotHTTPHandler(BaseHTTPRequestHandler):
         try:
             tamanho = int(self.headers.get("Content-Length", "0"))
         except ValueError:
-            self._enviar_json(HTTPStatus.BAD_REQUEST, {"erro": "Cabeçalho Content-Length inválido."})
+            self._enviar_json(
+                HTTPStatus.BAD_REQUEST, {"erro": "Cabeçalho Content-Length inválido."}
+            )
             return
 
         if tamanho <= 0 or tamanho > 64_000:
-            self._enviar_json(HTTPStatus.BAD_REQUEST, {"erro": "Corpo da requisição vazio ou grande demais."})
+            self._enviar_json(
+                HTTPStatus.BAD_REQUEST,
+                {"erro": "Corpo da requisição vazio ou grande demais."},
+            )
             return
 
         try:
             bruto = self.rfile.read(tamanho).decode("utf-8")
             dados = json.loads(bruto)
         except (UnicodeDecodeError, json.JSONDecodeError):
-            self._enviar_json(HTTPStatus.BAD_REQUEST, {"erro": "JSON inválido no corpo da requisição."})
+            self._enviar_json(
+                HTTPStatus.BAD_REQUEST, {"erro": "JSON inválido no corpo da requisição."}
+            )
             return
 
         if not isinstance(dados, dict):
-            self._enviar_json(HTTPStatus.BAD_REQUEST, {"erro": "O corpo da requisição deve ser um objeto JSON."})
+            self._enviar_json(
+                HTTPStatus.BAD_REQUEST,
+                {"erro": "O corpo da requisição deve ser um objeto JSON."},
+            )
             return
 
         pergunta = dados.get("pergunta")
         modo = dados.get("modo", "auto")
 
         if not isinstance(pergunta, str) or not pergunta.strip():
-            self._enviar_json(HTTPStatus.BAD_REQUEST, {"erro": "Informe uma pergunta válida."})
+            self._enviar_json(
+                HTTPStatus.BAD_REQUEST, {"erro": "Informe uma pergunta válida."}
+            )
             return
 
         if modo not in ("auto", "com_rag", "sem_rag"):

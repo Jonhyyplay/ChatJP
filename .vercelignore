@@ -1,5 +1,7 @@
-# PDFs brutos (usados apenas na extração offline via extrair_pdfs.py)
+# PDFs brutos e intermediários pesados (usados apenas offline)
 data/raw/
+data/processed/documentos_paginas.json
+extrair_pdfs.py
 
 # Scripts de avaliação e testes não necessários no deploy serverless
 evaluation/

@@ -9,8 +9,19 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from web_app import ChatbotHTTPHandler  # noqa: E402
+from web_app import ChatbotHTTPHandler, normalizar_caminho_http  # noqa: E402
 
 
 class handler(ChatbotHTTPHandler):
-    """Handler HTTP exposto no formato esperado pelo runtime Python da Vercel."""
+    """Normaliza rotas recebidas na Vercel antes de repassar ao handler base."""
+
+    def _normalizar_path_vercel(self) -> None:
+        self.path = normalizar_caminho_http(self.path, getattr(self, "headers", None))
+
+    def do_GET(self) -> None:
+        self._normalizar_path_vercel()
+        super().do_GET()
+
+    def do_POST(self) -> None:
+        self._normalizar_path_vercel()
+        super().do_POST()
