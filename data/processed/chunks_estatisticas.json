@@ -1,0 +1,58 @@
+{
+  "parametros": {
+    "tamanho_chunk": 800,
+    "overlap": 150,
+    "tamanho_minimo": 80
+  },
+  "total_paginas_entrada": 507,
+  "paginas_vazias_ignoradas": 3,
+  "total_chunks_gerados": 1593,
+  "tamanho_caracteres": {
+    "minimo": 6,
+    "mediana": 691,
+    "media": 631.4,
+    "maximo": 799
+  },
+  "chunks_por_documento": {
+    "CC-2023-1-MATRIZ.pdf": 11,
+    "CIENCIA-DA-COMPUTACAO-–-TARDE-E-NOITE.pdf": 7,
+    "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf": 25,
+    "Calendario-Ensino-Tecnico-para-publicacao.pdf": 24,
+    "MATRIZ-CURRICULAR-EE.pdf": 6,
+    "PPC-Edificacoes-Sub.pdf": 198,
+    "PPC-Engenharia-Eletrica-2023-reformulado.pdf": 646,
+    "PPC-Informatica-Int.pdf": 309,
+    "Projeto-C-Computacao-Versão-Final-IF-ITZ.pdf": 367
+  },
+  "chunks_por_categoria": {
+    "calendario": 49,
+    "curriculo": 935,
+    "ementa": 568,
+    "horarios": 7,
+    "regulamento": 34
+  },
+  "chunks_por_curso": {
+    "Ciência da Computação": 385,
+    "Engenharia Elétrica": 652,
+    "Ensino Superior (Institucional)": 25,
+    "Ensino Técnico (Institucional)": 24,
+    "Técnico em Edificações (Subsequente)": 198,
+    "Técnico em Informática (Integrado)": 309
+  },
+  "linhas_repetidas_removidas": {
+    "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf": [
+      "2026",
+      "Dias letivos"
+    ],
+    "Calendario-Ensino-Tecnico-para-publicacao.pdf": [
+      "Calendário Acadêmico 2026",
+      "Dias letivos"
+    ],
+    "PPC-Edificacoes-Sub.pdf": [
+      "PPC do Curso Técnico em Edificações ❚Campus Imperatriz"
+    ],
+    "PPC-Informatica-Int.pdf": [
+      "PPC do Curso Técnico em Informática ❚Campus Imperatriz"
+    ]
+  }
+}
