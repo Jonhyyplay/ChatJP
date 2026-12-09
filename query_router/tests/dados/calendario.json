@@ -1,0 +1,725 @@
+{
+  "metadata": {
+    "campus": "IFMA - Campus Imperatriz",
+    "ano": 2026,
+    "fontes": [
+      "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+      "Calendario-Ensino-Tecnico-para-publicacao.pdf"
+    ],
+    "observacao_geral": "Dados iniciais extraídos dos calendários de 2026. Itens com data provável ou resolução pendente estão marcados com revisao_manual: true."
+  },
+  "eventos": [
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-01-01",
+      "data_fim": "2026-01-01",
+      "titulo": "Confraternização Universal",
+      "categoria": "feriado",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 3
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-01-02",
+      "data_fim": "2026-01-21",
+      "titulo": "Férias docentes e discentes (20 dias)",
+      "categoria": "ferias",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 3
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-01-19",
+      "data_fim": "2026-01-26",
+      "titulo": "Rematrícula 2026.1",
+      "categoria": "matricula",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 3
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-01-27",
+      "data_fim": "2026-01-27",
+      "titulo": "Início do semestre letivo 2026.1 / Acolhimento Veteranos / 1ª Etapa",
+      "categoria": "inicio_periodo",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 3
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-01-29",
+      "data_fim": "2026-02-02",
+      "titulo": "Prazo para participar da lista de espera do SISU",
+      "categoria": "matricula",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 3
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-02-16",
+      "data_fim": "2026-02-18",
+      "titulo": "Feriado de Carnaval",
+      "categoria": "feriado",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 4
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-02-19",
+      "data_fim": "2026-02-21",
+      "titulo": "Ajuste de matrícula 2026.1 (inclusão e exclusão de disciplina)",
+      "categoria": "matricula",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 4
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-02-23",
+      "data_fim": "2026-02-23",
+      "titulo": "Início das aulas dos 1º Períodos (data provável)",
+      "categoria": "inicio_periodo",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 4
+      },
+      "revisao_manual": true,
+      "observacao_revisao": "Marcado no PDF como 'data provável'; confirmar se houve alteração."
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-03-11",
+      "data_fim": "2026-03-11",
+      "titulo": "Colação de grau formandos 2025.2 (data provável)",
+      "categoria": "evento_academico",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 5
+      },
+      "revisao_manual": true,
+      "observacao_revisao": "Marcado no PDF como 'data provável'."
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-03-18",
+      "data_fim": "2026-03-18",
+      "titulo": "Término da 1ª Etapa (2026.1)",
+      "categoria": "fim_periodo",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 5
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-03-19",
+      "data_fim": "2026-03-19",
+      "titulo": "Início da 2ª Etapa (2026.1)",
+      "categoria": "inicio_periodo",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 5
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-04-03",
+      "data_fim": "2026-04-03",
+      "titulo": "Feriado (Sexta-feira Santa)",
+      "categoria": "feriado",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 6
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-04-11",
+      "data_fim": "2026-04-11",
+      "titulo": "Prazo final para trancamento de matrícula (2026.1)",
+      "categoria": "matricula",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 6
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-04-21",
+      "data_fim": "2026-04-21",
+      "titulo": "Tiradentes",
+      "categoria": "feriado",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 6
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-05-01",
+      "data_fim": "2026-05-01",
+      "titulo": "Dia do Trabalhador",
+      "categoria": "feriado",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 7
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-05-08",
+      "data_fim": "2026-05-08",
+      "titulo": "Término da 2ª Etapa (2026.1)",
+      "categoria": "fim_periodo",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 7
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-05-11",
+      "data_fim": "2026-05-11",
+      "titulo": "Início da 3ª Etapa (2026.1)",
+      "categoria": "inicio_periodo",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 7
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-06-04",
+      "data_fim": "2026-06-04",
+      "titulo": "Corpus Christi",
+      "categoria": "feriado",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 8
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-06-26",
+      "data_fim": "2026-06-26",
+      "titulo": "Término da 3ª Etapa (2026.1)",
+      "categoria": "fim_periodo",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 8
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-06-29",
+      "data_fim": "2026-06-30",
+      "titulo": "Reposição e avaliação final (2026.1)",
+      "categoria": "avaliacao",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 8
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-06-30",
+      "data_fim": "2026-06-30",
+      "titulo": "Fim do semestre 2026.1",
+      "categoria": "fim_periodo",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 8
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-07-01",
+      "data_fim": "2026-07-25",
+      "titulo": "Férias docentes e discentes",
+      "categoria": "ferias",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 9
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-07-16",
+      "data_fim": "2026-07-16",
+      "titulo": "Aniversário de Imperatriz",
+      "categoria": "feriado",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 9
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-07-23",
+      "data_fim": "2026-07-30",
+      "titulo": "Rematrícula 2026.2 (veteranos)",
+      "categoria": "matricula",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 9
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-07-28",
+      "data_fim": "2026-07-28",
+      "titulo": "Adesão do Maranhão à Independência do Brasil",
+      "categoria": "feriado",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 9
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-07-30",
+      "data_fim": "2026-07-30",
+      "titulo": "Início do semestre letivo 2026.2 e início da 1ª Etapa",
+      "categoria": "inicio_periodo",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 9
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-08-19",
+      "data_fim": "2026-08-21",
+      "titulo": "Ajuste de matrícula 2026.2 (inclusão e exclusão de disciplina)",
+      "categoria": "matricula",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 10
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-09-03",
+      "data_fim": "2026-09-03",
+      "titulo": "Colação de Grau 2026.1 (data provável)",
+      "categoria": "evento_academico",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 11
+      },
+      "revisao_manual": true,
+      "observacao_revisao": "Marcado no PDF como 'data provável'."
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-09-07",
+      "data_fim": "2026-09-07",
+      "titulo": "Independência do Brasil",
+      "categoria": "feriado",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 11
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-09-15",
+      "data_fim": "2026-09-15",
+      "titulo": "Término da 1ª Etapa (2026.2)",
+      "categoria": "fim_periodo",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 11
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-09-16",
+      "data_fim": "2026-09-16",
+      "titulo": "Início da 2ª Etapa (2026.2)",
+      "categoria": "inicio_periodo",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 11
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-09-25",
+      "data_fim": "2026-09-25",
+      "titulo": "Prazo final para trancamento de matrícula (2026.2)",
+      "categoria": "matricula",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 11
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-10-12",
+      "data_fim": "2026-10-12",
+      "titulo": "Nossa Senhora Aparecida",
+      "categoria": "feriado",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 12
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-10-15",
+      "data_fim": "2026-10-15",
+      "titulo": "Santa Teresa D’Ávila (padroeira de Imperatriz)",
+      "categoria": "feriado",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 12
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-10-22",
+      "data_fim": "2026-10-23",
+      "titulo": "Seminário de Iniciação Científica (SEMIC)",
+      "categoria": "evento_academico",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 12
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-10-28",
+      "data_fim": "2026-10-28",
+      "titulo": "Dia do Servidor Público",
+      "categoria": "ponto_facultativo",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 12
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-11-02",
+      "data_fim": "2026-11-02",
+      "titulo": "Dia de Finados",
+      "categoria": "feriado",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 13
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-11-03",
+      "data_fim": "2026-11-03",
+      "titulo": "Término da 2ª Etapa (2026.2)",
+      "categoria": "fim_periodo",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 13
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-11-04",
+      "data_fim": "2026-11-04",
+      "titulo": "Início da 3ª Etapa (2026.2)",
+      "categoria": "inicio_periodo",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 13
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-11-15",
+      "data_fim": "2026-11-15",
+      "titulo": "Proclamação da República",
+      "categoria": "feriado",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 13
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-11-20",
+      "data_fim": "2026-11-20",
+      "titulo": "Dia da Consciência Negra",
+      "categoria": "feriado",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 13
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-12-18",
+      "data_fim": "2026-12-18",
+      "titulo": "Término da 3ª Etapa (2026.2)",
+      "categoria": "fim_periodo",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 14
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-12-21",
+      "data_fim": "2026-12-22",
+      "titulo": "Reposição (2026.2)",
+      "categoria": "avaliacao",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 14
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-12-23",
+      "data_fim": "2026-12-23",
+      "titulo": "Avaliação final (2026.2)",
+      "categoria": "avaliacao",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 14
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-12-25",
+      "data_fim": "2026-12-25",
+      "titulo": "Natal",
+      "categoria": "feriado",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 14
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "superior",
+      "data_inicio": "2026-12-31",
+      "data_fim": "2026-12-31",
+      "titulo": "Final do semestre 2026.2 e prazo final para lançamento de notas",
+      "categoria": "fim_periodo",
+      "fonte": {
+        "documento": "Calendario-Academico-SUPERIOR-2026-ATUALIZADO-em-070126.pdf",
+        "pagina": 14
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "tecnico",
+      "data_inicio": "2026-01-26",
+      "data_fim": "2026-01-26",
+      "titulo": "Início do 1º bimestre letivo",
+      "categoria": "inicio_periodo",
+      "fonte": {
+        "documento": "Calendario-Ensino-Tecnico-para-publicacao.pdf",
+        "pagina": 3
+      },
+      "revisao_manual": true,
+      "observacao_revisao": "Na página 15 do PDF consta 'Aprovado pela Resolução Condir Nº XX/2024'; validar se é a versão final publicada."
+    },
+    {
+      "nivel": "tecnico",
+      "data_inicio": "2026-04-01",
+      "data_fim": "2026-04-07",
+      "titulo": "Período de realização de avaliações - 1º bimestre",
+      "categoria": "avaliacao",
+      "fonte": {
+        "documento": "Calendario-Ensino-Tecnico-para-publicacao.pdf",
+        "pagina": 6
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "tecnico",
+      "data_inicio": "2026-04-10",
+      "data_fim": "2026-04-10",
+      "titulo": "Encerramento do 1º bimestre",
+      "categoria": "fim_periodo",
+      "fonte": {
+        "documento": "Calendario-Ensino-Tecnico-para-publicacao.pdf",
+        "pagina": 6
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "tecnico",
+      "data_inicio": "2026-04-13",
+      "data_fim": "2026-04-13",
+      "titulo": "Início do 2º bimestre",
+      "categoria": "inicio_periodo",
+      "fonte": {
+        "documento": "Calendario-Ensino-Tecnico-para-publicacao.pdf",
+        "pagina": 6
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "tecnico",
+      "data_inicio": "2026-06-25",
+      "data_fim": "2026-06-25",
+      "titulo": "Encerramento do 2º bimestre (Integrado, PROEJA, Concomitante e Subsequente)",
+      "categoria": "fim_periodo",
+      "fonte": {
+        "documento": "Calendario-Ensino-Tecnico-para-publicacao.pdf",
+        "pagina": 8
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "tecnico",
+      "data_inicio": "2026-07-01",
+      "data_fim": "2026-07-25",
+      "titulo": "Férias docentes e discentes (25 dias)",
+      "categoria": "ferias",
+      "fonte": {
+        "documento": "Calendario-Ensino-Tecnico-para-publicacao.pdf",
+        "pagina": 9
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "tecnico",
+      "data_inicio": "2026-07-30",
+      "data_fim": "2026-07-30",
+      "titulo": "Início das aulas do 3º bimestre",
+      "categoria": "inicio_periodo",
+      "fonte": {
+        "documento": "Calendario-Ensino-Tecnico-para-publicacao.pdf",
+        "pagina": 9
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "tecnico",
+      "data_inicio": "2026-10-01",
+      "data_fim": "2026-10-01",
+      "titulo": "Encerramento do 3º bimestre",
+      "categoria": "fim_periodo",
+      "fonte": {
+        "documento": "Calendario-Ensino-Tecnico-para-publicacao.pdf",
+        "pagina": 12
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "tecnico",
+      "data_inicio": "2026-10-02",
+      "data_fim": "2026-10-02",
+      "titulo": "Início do 4º bimestre",
+      "categoria": "inicio_periodo",
+      "fonte": {
+        "documento": "Calendario-Ensino-Tecnico-para-publicacao.pdf",
+        "pagina": 12
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "tecnico",
+      "data_inicio": "2026-12-16",
+      "data_fim": "2026-12-16",
+      "titulo": "Encerramento do 4º bimestre",
+      "categoria": "fim_periodo",
+      "fonte": {
+        "documento": "Calendario-Ensino-Tecnico-para-publicacao.pdf",
+        "pagina": 14
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "tecnico",
+      "data_inicio": "2026-12-18",
+      "data_fim": "2026-12-19",
+      "titulo": "Período de recuperação final",
+      "categoria": "avaliacao",
+      "fonte": {
+        "documento": "Calendario-Ensino-Tecnico-para-publicacao.pdf",
+        "pagina": 14
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "tecnico",
+      "data_inicio": "2026-12-22",
+      "data_fim": "2026-12-22",
+      "titulo": "Formatura do Ensino Técnico",
+      "categoria": "evento_academico",
+      "fonte": {
+        "documento": "Calendario-Ensino-Tecnico-para-publicacao.pdf",
+        "pagina": 14
+      },
+      "revisao_manual": false
+    },
+    {
+      "nivel": "tecnico",
+      "data_inicio": "2026-12-31",
+      "data_fim": "2026-12-31",
+      "titulo": "Fechamento do ano letivo de 2026",
+      "categoria": "fim_periodo",
+      "fonte": {
+        "documento": "Calendario-Ensino-Tecnico-para-publicacao.pdf",
+        "pagina": 14
+      },
+      "revisao_manual": false
+    }
+  ]
+}

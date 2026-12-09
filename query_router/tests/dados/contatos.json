@@ -1,0 +1,76 @@
+{
+  "metadata": {
+    "campus": "IFMA - Campus Imperatriz",
+    "observacao_geral": "Contatos extraídos dos PPCs em data/raw. Contatos específicos de coordenações de curso, secretaria acadêmica e setores internos não constam nos PDFs e precisam ser preenchidos/revisados manualmente.",
+    "fontes": [
+      "PPC-Edificacoes-Sub.pdf",
+      "PPC-Engenharia-Eletrica-2023-reformulado.pdf",
+      "PPC-Informatica-Int.pdf"
+    ]
+  },
+  "contatos": [
+    {
+      "setor": "IFMA - Campus Imperatriz (Gabinete)",
+      "endereco": "Avenida Newton Bello, s/nº, Vila Maria, Imperatriz-MA, CEP 65906-335",
+      "telefone": "(99) 3525-4745",
+      "email": "gabinete.itz@ifma.edu.br",
+      "site": "https://imperatriz.ifma.edu.br/",
+      "fonte": {
+        "documento": "PPC-Edificacoes-Sub.pdf",
+        "pagina": 4
+      },
+      "revisao_manual": false
+    },
+    {
+      "setor": "IFMA - Campus Imperatriz (Comunicação)",
+      "endereco": "Av. Newton Bello, S/N - Vila Maria, Imperatriz - MA, CEP 65906-335",
+      "telefone": "(99) 3525-4745",
+      "email": "comunicacao.imperatriz@ifma.edu.br",
+      "site": "https://imperatriz.ifma.edu.br/",
+      "fonte": {
+        "documento": "PPC-Engenharia-Eletrica-2023-reformulado.pdf",
+        "pagina": 6
+      },
+      "revisao_manual": false
+    },
+    {
+      "setor": "IFMA - Reitoria (São Luís)",
+      "endereco": "Avenida Coronel Colares Moreira, nº 477, Jardim Renascença, São Luís-MA, CEP 65.076-091",
+      "telefone": "(98) 3235-3304 / (98) 3215-1809",
+      "email": "gabinete@ifma.edu.br",
+      "site": "https://portal.ifma.edu.br/",
+      "fonte": {
+        "documento": "PPC-Edificacoes-Sub.pdf",
+        "pagina": 3
+      },
+      "revisao_manual": false
+    },
+    {
+      "setor": "Coordenação do Curso de Ciência da Computação",
+      "telefone": null,
+      "email": null,
+      "fonte": null,
+      "revisao_manual": true,
+      "observacao_revisao": "Contato específico da coordenação não encontrado nos PDFs em data/raw; preencher manualmente."
+    },
+    {
+      "setor": "Coordenação do Curso de Engenharia Elétrica",
+      "telefone": null,
+      "email": null,
+      "fonte": {
+        "documento": "PPC-Engenharia-Eletrica-2023-reformulado.pdf",
+        "pagina": 131
+      },
+      "revisao_manual": true,
+      "observacao_revisao": "No PPC há apenas o e-mail pessoal institucional 'luis.torres@ifma.edu.br' no corpo do documento; confirmar e preencher o contato oficial da coordenação."
+    },
+    {
+      "setor": "Secretaria Acadêmica / Registro Escolar (Campus Imperatriz)",
+      "telefone": null,
+      "email": null,
+      "fonte": null,
+      "revisao_manual": true,
+      "observacao_revisao": "Contato específico não encontrado nos PDFs em data/raw; preencher manualmente."
+    }
+  ]
+}

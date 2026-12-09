@@ -1,0 +1,125 @@
+{
+  "metadata": {
+    "campus": "IFMA - Campus Imperatriz",
+    "observacao_geral": "Apenas Ciência da Computação possui grade horária semanal detalhada nos PDFs (referente a 2024.1). Os demais cursos possuem apenas o turno de funcionamento nos respectivos PPCs.",
+    "fontes": [
+      "CIENCIA-DA-COMPUTACAO-–-TARDE-E-NOITE.pdf",
+      "PPC-Edificacoes-Sub.pdf",
+      "PPC-Engenharia-Eletrica-2023-reformulado.pdf",
+      "PPC-Informatica-Int.pdf"
+    ]
+  },
+  "turnos_cursos": [
+    {
+      "curso": "Bacharelado em Ciência da Computação",
+      "turno": "Vespertino e Noturno (Tarde e Noite)",
+      "fonte": {
+        "documento": "CIENCIA-DA-COMPUTACAO-–-TARDE-E-NOITE.pdf",
+        "pagina": 1
+      },
+      "revisao_manual": true,
+      "observacao_revisao": "Grade detalhada disponível no PDF refere-se ao semestre 2024.1; confirmar se há grade atualizada para 2026."
+    },
+    {
+      "curso": "Bacharelado em Engenharia Elétrica",
+      "turno": "Integral (Matutino e Vespertino)",
+      "fonte": {
+        "documento": "PPC-Engenharia-Eletrica-2023-reformulado.pdf",
+        "pagina": 7
+      },
+      "revisao_manual": true,
+      "observacao_revisao": "Não há PDF de grade horária semanal para este curso em data/raw."
+    },
+    {
+      "curso": "Técnico em Edificações (Subsequente)",
+      "turno": "Noturno",
+      "fonte": {
+        "documento": "PPC-Edificacoes-Sub.pdf",
+        "pagina": 5
+      },
+      "revisao_manual": true,
+      "observacao_revisao": "Não há PDF de grade horária semanal para este curso em data/raw."
+    },
+    {
+      "curso": "Técnico em Informática (Integrado)",
+      "turno": "Matutino",
+      "fonte": {
+        "documento": "PPC-Informatica-Int.pdf",
+        "pagina": 5
+      },
+      "revisao_manual": true,
+      "observacao_revisao": "Não há PDF de grade horária semanal para este curso em data/raw."
+    }
+  ],
+  "funcionamento_setores": [
+    {
+      "setor": "Biblioteca",
+      "horario": "08h às 21h (segunda a sexta-feira)",
+      "fonte": {
+        "documento": "PPC-Engenharia-Eletrica-2023-reformulado.pdf",
+        "pagina": 141
+      },
+      "revisao_manual": true,
+      "observacao_revisao": "Informação extraída do PPC de Engenharia Elétrica (2023); confirmar horário vigente."
+    }
+  ],
+  "grades_semanais": [
+    {
+      "curso": "Bacharelado em Ciência da Computação",
+      "semestre_referencia": "2024.1",
+      "fonte": {
+        "documento": "CIENCIA-DA-COMPUTACAO-–-TARDE-E-NOITE.pdf",
+        "pagina": 1
+      },
+      "revisao_manual": true,
+      "observacao_revisao": "Grade de 2024.1; colunas de tabela em PDF podem conter pequenas ambiguidades de alinhamento entre períodos (especialmente sexta-feira entre páginas 1 e 2).",
+      "aulas": [
+        { "turma": "C.C I", "dia": "Segunda", "horario": "18:10", "disciplina": "Algoritmos e Tec. Program", "docente": "EMMANUEL" },
+        { "turma": "C.C I", "dia": "Segunda", "horario": "19:00", "disciplina": "Algoritmos e Tec. Program", "docente": "EMMANUEL" },
+        { "turma": "C.C I", "dia": "Segunda", "horario": "19:50", "disciplina": "Algoritmos e Tec. Program", "docente": "EMMANUEL" },
+        { "turma": "C.C I", "dia": "Segunda", "horario": "21:00", "disciplina": "Logica Aplic.Comput", "docente": "JOÃO MARCOS" },
+        { "turma": "C.C I", "dia": "Segunda", "horario": "21:50", "disciplina": "Logica Aplic.Comput", "docente": "JOÃO MARCOS" },
+        { "turma": "C.C I", "dia": "Terça", "horario": "16:00", "disciplina": "Computador e Sociedade", "docente": "SIMONE" },
+        { "turma": "C.C I", "dia": "Terça", "horario": "17:00", "disciplina": "Computador e Sociedade", "docente": "SIMONE" },
+        { "turma": "C.C I", "dia": "Terça", "horario": "19:00", "disciplina": "Matematica Discreta Comp", "docente": "EVERTON" },
+        { "turma": "C.C I", "dia": "Terça", "horario": "19:50", "disciplina": "Matematica Discreta Comp", "docente": "EVERTON" },
+        { "turma": "C.C I", "dia": "Terça", "horario": "21:00", "disciplina": "Algoritmos e Tec. Program", "docente": "EMMANUEL" },
+        { "turma": "C.C I", "dia": "Terça", "horario": "21:50", "disciplina": "Algoritmos e Tec. Program", "docente": "EMMANUEL" },
+        { "turma": "C.C I", "dia": "Quarta", "horario": "17:00", "disciplina": "Metodologia Científica", "docente": "DIEGO" },
+        { "turma": "C.C I", "dia": "Quarta", "horario": "18:10", "disciplina": "Metodologia Científica", "docente": "DIEGO" },
+        { "turma": "C.C I", "dia": "Quarta", "horario": "19:00", "disciplina": "Metodologia Científica", "docente": "DIEGO" },
+        { "turma": "C.C I", "dia": "Quarta", "horario": "19:50", "disciplina": "Intro.Ciencia Computação", "docente": "LUIZ CARLOS" },
+        { "turma": "C.C I", "dia": "Quarta", "horario": "21:00", "disciplina": "Intro.Ciencia Computação", "docente": "LUIZ CARLOS" },
+        { "turma": "C.C I", "dia": "Quarta", "horario": "21:50", "disciplina": "Intro.Ciencia Computação", "docente": "LUIZ CARLOS" },
+        { "turma": "C.C I", "dia": "Quinta", "horario": "16:00", "disciplina": "Matematica Discreta Comp", "docente": "EVERTON" },
+        { "turma": "C.C I", "dia": "Quinta", "horario": "17:00", "disciplina": "Matematica Discreta Comp", "docente": "EVERTON" },
+        { "turma": "C.C I", "dia": "Quinta", "horario": "18:10", "disciplina": "Ciências do Ambiente", "docente": "ANTONIO VIEIRA" },
+        { "turma": "C.C I", "dia": "Quinta", "horario": "19:00", "disciplina": "Ciências do Ambiente", "docente": "ANTONIO VIEIRA" },
+        { "turma": "C.C I", "dia": "Quinta", "horario": "19:50", "disciplina": "Ciências do Ambiente", "docente": "ANTONIO VIEIRA" },
+        { "turma": "C.C I", "dia": "Quinta", "horario": "21:00", "disciplina": "Logica Aplic.Comput", "docente": "JOÃO MARCOS" },
+        { "turma": "C.C I", "dia": "Quinta", "horario": "21:50", "disciplina": "Logica Aplic.Comput", "docente": "JOÃO MARCOS" },
+
+        { "turma": "C.C III", "dia": "Segunda", "horario": "16:00", "disciplina": "Algebra Linear", "docente": "OCIRAN" },
+        { "turma": "C.C III", "dia": "Segunda", "horario": "17:00", "disciplina": "Algebra Linear", "docente": "OCIRAN" },
+        { "turma": "C.C III", "dia": "Segunda", "horario": "18:10", "disciplina": "Cálculo Dif. Integral II", "docente": "DANIEL" },
+        { "turma": "C.C III", "dia": "Segunda", "horario": "19:00", "disciplina": "Cálculo Dif. Integral II", "docente": "DANIEL" },
+        { "turma": "C.C III", "dia": "Segunda", "horario": "21:00", "disciplina": "Intr. à Teoria dos Grafos", "docente": "EMMANUEL" },
+        { "turma": "C.C III", "dia": "Segunda", "horario": "21:50", "disciplina": "Intr. à Teoria dos Grafos", "docente": "EMMANUEL" },
+
+        { "turma": "C.C V", "dia": "Segunda", "horario": "19:00", "disciplina": "Administração de TI", "docente": "PAULO HENRIQUE" },
+        { "turma": "C.C V", "dia": "Segunda", "horario": "19:50", "disciplina": "Administração de TI", "docente": "PAULO HENRIQUE" },
+        { "turma": "C.C V", "dia": "Segunda", "horario": "21:00", "disciplina": "Sistemas Digitais", "docente": "IRAN" },
+        { "turma": "C.C V", "dia": "Segunda", "horario": "21:50", "disciplina": "Sistemas Digitais", "docente": "IRAN" },
+
+        { "turma": "C.C VII", "dia": "Segunda", "horario": "17:00", "disciplina": "Inteligencia Artificial", "docente": "ADRIANO SANTOS" },
+        { "turma": "C.C VII", "dia": "Segunda", "horario": "18:10", "disciplina": "Inteligencia Artificial", "docente": "ADRIANO SANTOS" },
+        { "turma": "C.C VII", "dia": "Segunda", "horario": "19:00", "disciplina": "Padrões de Projeto", "docente": "LUIZ CARLOS" },
+        { "turma": "C.C VII", "dia": "Segunda", "horario": "19:50", "disciplina": "Padrões de Projeto", "docente": "LUIZ CARLOS" },
+        { "turma": "C.C VII", "dia": "Segunda", "horario": "21:00", "disciplina": "Rede de Computadores II", "docente": "PAULO HENRIQUE" },
+        { "turma": "C.C VII", "dia": "Segunda", "horario": "21:50", "disciplina": "Rede de Computadores II", "docente": "PAULO HENRIQUE" },
+
+        { "turma": "C.C IX", "dia": "Sábado", "horario": "Manhã", "disciplina": "Monografia / Estágio Supervisionado", "docente": "Não informado" }
+      ]
+    }
+  ]
+}
