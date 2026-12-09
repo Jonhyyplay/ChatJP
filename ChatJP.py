@@ -1,12 +1,34 @@
+"""Interface de linha de comando (CLI) do ChatJP com alternância de modelos."""
+
+from __future__ import annotations
+
+import argparse
 import os
 import sys
+
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
+MODELO_PADRAO = "gemma-4-31b-it"
+MODELOS_SUGERIDOS: tuple[str, ...] = (
+    "gemma-4-31b-it",
+    "gemma-4-27b-it",
+    "gemini-2.5-flash",
+    "gemini-2.5-pro",
+)
 
-def criar_chat(client: genai.Client):
-    """Cria uma sessão de chat configurada a partir de um cliente Gemini ativo."""
+
+def obter_modelo_ativo(modelo_cli: str | None = None) -> str:
+    """Resolve o modelo priorizando flag CLI, depois CHATJP_MODEL (.env) e por fim Gemma 4."""
+    if modelo_cli and modelo_cli.strip():
+        return modelo_cli.strip()
+    return (os.getenv("CHATJP_MODEL") or MODELO_PADRAO).strip()
+
+
+def criar_chat(client: genai.Client, modelo: str | None = None):
+    """Cria uma sessão de chat configurada a partir de um cliente GenAI ativo."""
+    modelo_escolhido = obter_modelo_ativo(modelo)
     config = types.GenerateContentConfig(
         candidate_count=1,
         temperature=0.5,
@@ -32,7 +54,7 @@ def criar_chat(client: genai.Client):
         ],
     )
 
-    return client.chats.create(model="gemini-4-hydrogen", config=config)
+    return client.chats.create(model=modelo_escolhido, config=config)
 
 
 def exibir_historico(chat) -> None:
@@ -52,8 +74,26 @@ def exibir_historico(chat) -> None:
         print("-------------------------------------------")
 
 
+def _parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        prog="python ChatJP.py",
+        description="ChatJP CLI — usa Gemma 4 por padrão e permite alternar entre modelos.",
+    )
+    parser.add_argument(
+        "--model",
+        "-m",
+        default=None,
+        help=(
+            f"Nome do modelo a utilizar (padrão: CHATJP_MODEL ou {MODELO_PADRAO}). "
+            f"Sugestões: {', '.join(MODELOS_SUGERIDOS)}"
+        ),
+    )
+    return parser.parse_args()
+
+
 def main() -> None:
     load_dotenv()
+    args = _parse_args()
 
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
@@ -64,15 +104,18 @@ def main() -> None:
         )
         sys.exit(1)
 
+    modelo_atual = obter_modelo_ativo(args.model)
+
     http_options = types.HttpOptions(
         timeout=60_000,  # 60 segundos por requisição (em ms)
         retry_options=types.HttpRetryOptions(attempts=2),
     )
 
     with genai.Client(api_key=api_key, http_options=http_options) as client:
-        chat = criar_chat(client)
+        chat = criar_chat(client, modelo=modelo_atual)
 
-        print('ChatJP iniciado! Digite "fim" para encerrar.\n')
+        print(f'ChatJP iniciado com o modelo "{modelo_atual}"!')
+        print('Comandos: "/modelo <nome>" para trocar de modelo, "/modelos" para listar, "fim" para sair.\n')
 
         try:
             while True:
@@ -83,6 +126,19 @@ def main() -> None:
 
                 if prompt.lower() == "fim":
                     break
+
+                if prompt.lower() == "/modelos":
+                    print(f"Modelo atual: {modelo_atual}")
+                    print("Modelos sugeridos:", ", ".join(MODELOS_SUGERIDOS), "\n")
+                    continue
+
+                if prompt.lower().startswith("/modelo "):
+                    novo_modelo = prompt.split(maxsplit=1)[1].strip()
+                    if novo_modelo:
+                        modelo_atual = novo_modelo
+                        chat = criar_chat(client, modelo=modelo_atual)
+                        print(f'Modelo alterado para "{modelo_atual}" (nova sessão iniciada).\n')
+                    continue
 
                 print("\nResposta: ", end="", flush=True)
                 try:

@@ -7,5 +7,6 @@ __pycache__/
 .venv/
 venv/
 
-# Configurações locais do editor
+# Configurações locais do editor e deploy
 .vscode/
+.vercel/
