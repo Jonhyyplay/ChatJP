@@ -2,7 +2,6 @@
 
 Assistente acadêmico baseado em **RAG (Retrieval-Augmented Generation)** e **roteamento de consultas estruturadas** para responder dúvidas sobre calendário acadêmico, horários, contatos, matrizes curriculares, ementas e regulamentos dos cursos do **IFMA — Campus Imperatriz**, sempre com citação explícita de documento e página.
 
-- **Demonstração / Página do projeto:** https://jonhyyplay.github.io/ChatJP/
 
 ---
 
