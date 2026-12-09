@@ -1,0 +1,17 @@
+# PDFs brutos (usados apenas na extração offline via extrair_pdfs.py)
+data/raw/
+
+# Scripts de avaliação e testes não necessários no deploy serverless
+evaluation/
+preprocessing/tests/
+query_router/tests/
+docs/
+
+# Artefatos locais
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.vscode/
+.git/
