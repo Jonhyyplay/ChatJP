@@ -34,7 +34,24 @@
     estruturado: { texto: "Estruturado", classe: "pill-estruturado" },
   };
 
+  // Sugestões que dependem do roteador estruturado (calendário, horários e contatos)
+  // só funcionam corretamente no modo "auto"; em "com_rag"/"sem_rag" não há datas relativas.
+  const PREFIXOS_CATEGORIA_ESTRUTURADA = ["calend", "horário", "horario", "contato"];
+
   let carregando = false;
+
+  function categoriaUsaRoteadorEstruturado(categoria) {
+    const texto = String(categoria || "").trim().toLowerCase();
+    return PREFIXOS_CATEGORIA_ESTRUTURADA.some((prefixo) => texto.startsWith(prefixo));
+  }
+
+  function selecionarModoAutomatico() {
+    const radioAuto = document.querySelector('input[name="modo"][value="auto"]');
+    if (radioAuto && !radioAuto.checked) {
+      radioAuto.checked = true;
+      atualizarDescricaoModo();
+    }
+  }
 
   function obterModoSelecionado() {
     const selecionado = document.querySelector('input[name="modo"]:checked');
@@ -363,6 +380,9 @@
       btn.addEventListener("click", () => {
         if (carregando) return;
         inputEl.value = "";
+        if (categoriaUsaRoteadorEstruturado(item.categoria)) {
+          selecionarModoAutomatico();
+        }
         enviarPergunta(item.pergunta, obterModoSelecionado());
       });
 

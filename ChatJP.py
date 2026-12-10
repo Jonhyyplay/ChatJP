@@ -10,8 +10,9 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
-MODELO_PADRAO = "gemma-4-31b-it"
+MODELO_PADRAO = "gemini-3.5-flash-lite"
 MODELOS_SUGERIDOS: tuple[str, ...] = (
+    "gemini-3.5-flash-lite",
     "gemma-4-31b-it",
     "gemma-4-27b-it",
     "gemini-2.5-flash",
@@ -20,7 +21,7 @@ MODELOS_SUGERIDOS: tuple[str, ...] = (
 
 
 def obter_modelo_ativo(modelo_cli: str | None = None) -> str:
-    """Resolve o modelo priorizando flag CLI, depois CHATJP_MODEL (.env) e por fim Gemma 4."""
+    """Resolve o modelo priorizando flag CLI, depois CHATJP_MODEL (.env) e por fim gemini-3.5-flash-lite."""
     if modelo_cli and modelo_cli.strip():
         return modelo_cli.strip()
     return (os.getenv("CHATJP_MODEL") or MODELO_PADRAO).strip()
@@ -77,7 +78,7 @@ def exibir_historico(chat) -> None:
 def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="python ChatJP.py",
-        description="ChatJP CLI — usa Gemma 4 por padrão e permite alternar entre modelos.",
+        description="ChatJP CLI — usa gemini-3.5-flash-lite por padrão e permite alternar entre modelos.",
     )
     parser.add_argument(
         "--model",
@@ -129,7 +130,8 @@ def main() -> None:
 
                 if prompt.lower() == "/modelos":
                     print(f"Modelo atual: {modelo_atual}")
-                    print("Modelos sugeridos:", ", ".join(MODELOS_SUGERIDOS), "\n")
+                    print("Modelos sugeridos:", ", ".join(
+                        MODELOS_SUGERIDOS), "\n")
                     continue
 
                 if prompt.lower().startswith("/modelo "):
@@ -137,7 +139,8 @@ def main() -> None:
                     if novo_modelo:
                         modelo_atual = novo_modelo
                         chat = criar_chat(client, modelo=modelo_atual)
-                        print(f'Modelo alterado para "{modelo_atual}" (nova sessão iniciada).\n')
+                        print(
+                            f'Modelo alterado para "{modelo_atual}" (nova sessão iniciada).\n')
                     continue
 
                 print("\nResposta: ", end="", flush=True)
