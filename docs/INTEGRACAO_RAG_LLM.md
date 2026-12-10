@@ -15,11 +15,14 @@ Levantamento técnico fiel ao código atual da `main` sobre a camada de integra�
   - `MAX_CARACTERES_CONTEXTO = 6000` (teto de ~1.500 tokens). A contagem é exata: soma os blocos **e** os separadores `"\n\n---\n\n"` (`SEPARADOR_CONTEXTO`), e interrompe a inclusão quando o próximo bloco estouraria o teto.
   - O primeiro bloco nunca é descartado: se sozinho passar de `6000` caracteres, é truncado e termina com `...`.
 - **Formato de cada bloco enviado à LLM**:
+
   ```text
   [Fonte N | <chunk.documento> | p. <chunk.pagina ou "página n/d">]
   <chunk.texto.strip()>
   ```
+
 - **Prompt de usuário no modo `com_rag`**:
+
   ```text
   Contexto documental:
   <contexto>
@@ -44,7 +47,7 @@ Levantamento técnico fiel ao código atual da `main` sobre a camada de integra�
 ## 4. Comportamento: `com_rag` vs. `sem_rag`
 
 | Aspecto | `com_rag` | `sem_rag` |
-|---|---|---|
+| --- | --- | --- |
 | **Contexto documental** | Top-5 chunks com `score >= 0.12` (até `6.000` caracteres) | Nenhum (`contexto = None`); envia apenas a pergunta pura |
 | **`system_instruction`** | `SYSTEM_PROMPT_RAG` (fidelidade estrita + citação obrigatória) | `SYSTEM_PROMPT_SEM_RAG` (assistente acadêmico genérico em português) |
 | **Temperatura** | `TEMPERATURA_RAG = 0.2` | `0.5` |
@@ -71,7 +74,7 @@ Levantamento técnico fiel ao código atual da `main` sobre a camada de integra�
 ## 6. Timeouts, retry e latência de ponta a ponta
 
 | Camada | Configuração atual |
-|---|---|
+| --- | --- |
 | **Backend** (`rag_integration.criar_cliente_genai`) | `timeout=25_000` ms (**25 s**) e `HttpRetryOptions(attempts=1)` — **sem retry** |
 | **Frontend** (`web/app.js`, `AbortController`) | aborta o `fetch` em **45 s** (`45000` ms) |
 | **Vercel** (`vercel.json`, `functions["api/index.py"]`) | `maxDuration: 60` s |
